@@ -954,3 +954,48 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
   font-size: 0.7rem;
 }
 .salary-new .salary-chip { border-color: var(--gold-hi); }
+
+/* Стадия пути: кольцо прогресса и подписи внутри шага. */
+.step-dot { --ring: 0; }
+.step[data-state="now"] .step-dot::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  background: conic-gradient(#F0B25F calc(var(--ring) * 1%), rgba(240, 178, 95, 0.16) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  pointer-events: none;
+}
+.step-pct {
+  margin-top: 0.15rem;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: #F0B25F;
+  font-variant-numeric: tabular-nums;
+}
+.step-pct-ok { color: rgba(156, 211, 168, 0.9); }
+.stage-now {
+  margin-top: 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: rgba(255, 246, 228, 0.78);
+  max-width: 34rem;
+}
+.stage-now strong { color: #FFE0A8; font-weight: 500; }
+.stage-now-reason { color: rgba(246, 221, 178, 0.62); }
+.stage-now-next { display: block; margin-top: 0.2rem; color: rgba(246, 221, 178, 0.5); font-size: 0.82rem; }
+
+@media (min-width: 1180px) {
+  .stage-now {
+    position: absolute;
+    left: calc(7*var(--u));
+    top: calc(352*var(--u));
+    width: calc(700*var(--u));
+    margin: 0;
+    font-size: calc(17.5*var(--u));
+    line-height: calc(23*var(--u));
+  }
+  .step-pct { font-size: calc(15*var(--u)); margin-top: calc(4*var(--u)); }
+  .stage-now-next { font-size: calc(15.5*var(--u)); }
+}
