@@ -9,13 +9,12 @@ export type WishResult={id:string;name:string;cost:number;wanted:number|null;rea
 export type Plan={ok:boolean;free:number;shares:Share[];rows:Row[];wishes:WishResult[];debtFreeIn:number|null;tips:string[];basis:number;basisSource:'income'|'mark';markMonth:string|null};
 const GROWTH_YEAR=0.08;
 export function months(n:number){const y=Math.floor(n/12),m=n%12;const yy=y%10===1&&y%100!==11?'год':[2,3,4].includes(y%10)&&![12,13,14].includes(y%100)?'года':'лет';const o:string[]=[];if(y)o.push(y+' '+yy);if(m||!y)o.push(m+' мес.');return o.join(' ');}
-export function buildPlan(p:Profile):Plan {
+export function buildPlan(p:Profile,now:string=monthKey()):Plan {
  // Доли берём из настроек через общий модуль: те же проценты показывают настройки и главная.
  const a=p.allocation||{mandatory:0,debt:70,reserve:20,wishes:10,growth:0}; const allocation={mandatory:0,debt:a.debt,reserve:a.reserve,wishes:a.wishes,growth:a.growth};
  // Долги обязательно копируем: план гасит их в цикле, а профиль пользователя меняться не должен.
  const income=totalIncome(p);
  // База плана: доход из анкеты или фактическая зарплата, которую человек отметил за текущий месяц.
- const now=monthKey();
  const mark=(p.salaryMarks??[]).find(m=>m.month===now&&m.amount>0)??null;
  const useMark=p.planBasis!=='income'&&!!mark;
  const basis=useMark?mark!.amount:income, basisSource:Plan['basisSource']=useMark?'mark':'income';

@@ -67,12 +67,12 @@ export function removeSalaryMark(marks: SalaryMark[], month: string): SalaryMark
 const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : 0);
 const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
-export function buildBudget(p: Profile): Budget {
+export function buildBudget(p: Profile, now: string = monthKey()): Budget {
   // План уже считает от нужной базы: отметка зарплаты или доход из анкеты.
   // Здесь ничего не пересчитываем, иначе цифры разойдутся с «Моими финансами».
-  const plan = buildPlan(p);
+  const plan = buildPlan(p, now);
   const income = totalIncome(p);
-  const currentMonth = monthKey();
+  const currentMonth = now;
   const marks = p.salaryMarks ?? [];
   const mark = marks.find((m) => m.month === currentMonth) ?? null;
   const basis = plan.basis;

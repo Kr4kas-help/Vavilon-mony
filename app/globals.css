@@ -923,3 +923,34 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
   text-underline-offset: 2px;
   cursor: pointer;
 }
+
+/* Новый месяц без отметки: плашка заметнее и сама подсказывает, что делать. */
+.salary-new {
+  padding: 0.7rem 0.75rem;
+  margin: 0 -0.25rem;
+  border-radius: 12px;
+  border: 1px dashed rgba(217, 164, 65, 0.45);
+  background: rgba(217, 164, 65, 0.06);
+}
+.salary-lab { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.salary-new-tag {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 122, 102, 0.5);
+  background: rgba(224, 122, 102, 0.14);
+  color: #F0A08C;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.salary-call { font-size: 0.82rem; line-height: 1.4; color: rgba(246, 221, 178, 0.7); }
+.salary-chip-hint {
+  align-self: flex-start;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(217, 164, 65, 0.22);
+  color: #FFE0A8;
+  font-size: 0.7rem;
+}
+.salary-new .salary-chip { border-color: var(--gold-hi); }
