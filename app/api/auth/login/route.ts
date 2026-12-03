@@ -27,9 +27,13 @@ export async function POST(req: Request) {
     if (tg && !user.tg) {
       const used = (await s`SELECT 1 FROM users WHERE tg = ${String(tg.id)} LIMIT 1`) as unknown[];
       if (used.length === 0) {
-        await s`UPDATE users SET tg = ${String(tg.id)}, name = COALESCE(name, ${tg.name}) WHERE id = ${user.id}`;
+        await s`UPDATE users SET tg = ${String(tg.id)}, name = COALESCE(name, ${tg.name}), username = ${tg.username ?? user.username ?? null} WHERE id = ${user.id}`;
         user.tg = tg.id;
         user.name = user.name ?? tg.name;
+        user.username = tg.username ?? user.username;
+      } else if (tg.username) {
+        await s`UPDATE users SET username = ${tg.username} WHERE id = ${user.id}`;
+        user.username = tg.username;
       }
     }
     return j({ token: signToken(user.id), user: publicUser(user) });

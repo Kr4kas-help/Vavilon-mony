@@ -27,12 +27,13 @@ export async function POST(req: Request) {
       if (used.length === 0) {
         user.tg = tg.id;
         user.name = tg.name;
+        user.username = tg.username ?? undefined;
       }
     }
 
     const rows = (await s`
-      INSERT INTO users (id, login, salt, hash, tg, name, created)
-      VALUES (${id}, ${login}, ${salt}, ${hash}, ${user.tg ? String(user.tg) : null}, ${user.name ?? null}, ${user.created}::bigint)
+      INSERT INTO users (id, login, salt, hash, tg, name, username, created)
+      VALUES (${id}, ${login}, ${salt}, ${hash}, ${user.tg ? String(user.tg) : null}, ${user.name ?? null}, ${user.username ?? null}, ${user.created}::bigint)
       ON CONFLICT (login) DO NOTHING
       RETURNING id`) as unknown[];
     if (rows.length === 0) return j({ error: 'Такой логин уже занят.' }, 409);

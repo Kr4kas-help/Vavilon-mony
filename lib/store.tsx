@@ -6,11 +6,58 @@ import { migrateAllocation } from "./allocation";
 import { syncSnapshot } from "./history";
 import { initData, initTelegram } from "./tg";
 
-const TOKEN = "mw:token";
+// Токен храним вместе с id владельца: при смене аккаунта Telegram старый
+// токен нельзя применять к новому человеку.
+const TOKEN = "mw:token:v2";
 const MODE = "mw:mode";
 const LOCAL = "mw:local:v1";
+// Профиль, который ещё не сохранён в аккаунт. Чужой сессии не отдаём.
+const DRAFT = "mw:draft:v1";
 
-export type PublicUser = { id: string; login: string | null; name: string | null; tg: boolean };
+type StoredToken = { token: string; userId: string };
+
+function readToken(): StoredToken | null {
+  try {
+    const raw = localStorage.getItem(TOKEN);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as StoredToken;
+    if (!d || typeof d.token !== "string" || typeof d.userId !== "string") return null;
+    return d;
+  } catch {
+    return null;
+  }
+}
+
+function writeToken(token: string, userId: string) {
+  try {
+    localStorage.setItem(TOKEN, JSON.stringify({ token, userId } satisfies StoredToken));
+    localStorage.removeItem(MODE);
+  } catch {}
+}
+
+function clearToken() {
+  try {
+    localStorage.removeItem(TOKEN);
+  } catch {}
+}
+
+// Черновик — профиль, заполненный до входа. Храним с id владельца, чтобы
+// он не достался другому человеку, открывшему приложение следом.
+function claimDraft(userId: string) {
+  try {
+    localStorage.setItem(DRAFT, userId);
+  } catch {}
+}
+
+function readDraftOwner(): string | null {
+  try {
+    return localStorage.getItem(DRAFT);
+  } catch {
+    return null;
+  }
+}
+
+export type PublicUser = { id: string; login: string | null; name: string | null; username: string | null; tg: boolean };
 export type Status = "loading" | "guest" | "user" | "local";
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -88,15 +135,20 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     const r = await call("/api/profile", { token });
     if (!r.ok) return false;
     tokenRef.current = token;
-    try {
-      localStorage.setItem(TOKEN, token);
-      localStorage.removeItem(MODE);
-    } catch {}
+    writeToken(token, u.id);
+    // Данные в памяти принадлежат этому человеку только если черновик его же.
+    // Иначе показывать чужие цифры нельзя — берём то, что лежит в аккаунте.
+    const draftOwner = readDraftOwner();
+    const mine = draftOwner === u.id;
     if (r.data.profile) {
       setProfile(normalize(r.data.profile));
-    } else if (hasData(profileRef.current)) {
+    } else if (mine && hasData(profileRef.current)) {
+      // Анкета заполнена до входа и принадлежит этому же человеку — переносим в аккаунт.
       void call("/api/profile", { method: "PUT", token, body: { profile: profileRef.current } });
+    } else {
+      setProfile(emptyProfile);
     }
+    claimDraft(u.id);
     setUser(u);
     loadedRef.current = true;
     setStatus("user");
@@ -114,28 +166,32 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     setStatus("local");
   }, []);
 
-  // Старт: сохранённый вход → вход через Telegram → локальный режим → экран входа.
+  // Старт: кто открыл приложение, тот и входит.
+  //
+  // Внутри Telegram личность даёт сам Telegram — подписанные initData с id и
+  // никнеймом. Поэтому вход по Telegram всегда главнее сохранённого токена:
+  // раньше токен предыдущего человека подхватывался первым, и на другом
+  // аккаунте Telegram открывался чужой профиль.
   useEffect(() => {
     initTelegram();
     (async () => {
-      let stored: string | null = null;
-      try {
-        stored = localStorage.getItem(TOKEN);
-      } catch {}
-      if (stored) {
-        const me = await call("/api/me", { token: stored });
-        if (me.ok && me.data.user && (await enterUser(stored, me.data.user))) return;
-        if (me.status === 401) {
-          try {
-            localStorage.removeItem(TOKEN);
-          } catch {}
-        }
-      }
       const idata = initData();
       if (idata) {
         const r = await call("/api/auth/telegram", { body: { initData: idata } });
         if (r.ok && r.data.token && r.data.user && (await enterUser(r.data.token, r.data.user))) return;
+        // Telegram не подтвердился — ниже пробуем сохранённый вход и локальный режим.
       }
+
+      const stored = readToken();
+      if (stored) {
+        const me = await call("/api/me", { token: stored.token });
+        const meUser = me.ok ? me.data.user ?? null : null;
+        // Токен принимаем только для того же человека, что и записан в нём.
+        const sameUser = !!meUser && meUser.id === stored.userId;
+        if (sameUser && meUser && (await enterUser(stored.token, meUser))) return;
+        if (me.status === 401 || (me.ok && !sameUser)) clearToken();
+      }
+
       let mode: string | null = null;
       try {
         mode = localStorage.getItem(MODE);
@@ -212,6 +268,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.removeItem(TOKEN);
       localStorage.removeItem(MODE);
+      localStorage.removeItem(DRAFT);
     } catch {}
     tokenRef.current = null;
     loadedRef.current = false;

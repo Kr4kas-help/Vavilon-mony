@@ -61,7 +61,8 @@ export default function Settings() {
         <h2>Аккаунт</h2>
         <p className="mt-2">
           <strong>{who}</strong>
-          {a.user?.tg && <span className="ml-2 text-ink/60">· привязан Telegram</span>}
+          {a.user?.username && <span className="ml-2 text-ink/60">@{a.user.username}</span>}
+          {a.user?.tg && !a.user?.username && <span className="ml-2 text-ink/60">· привязан Telegram</span>}
         </p>
         <p className="mt-1 text-ink/70" aria-live="polite">
           {save}

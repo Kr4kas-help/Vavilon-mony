@@ -161,7 +161,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   const m = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(new Date()).replace(/\s*г\.?$/, "");
   const month = m.charAt(0).toUpperCase() + m.slice(1);
-  const who = user?.name || user?.login || "Гость";
+  const who = user?.name || (user?.username ? "@" + user.username : null) || user?.login || "Гость";
 
   return (
     <>

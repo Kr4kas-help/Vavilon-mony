@@ -8,6 +8,8 @@ export type User = {
   hash?: string;
   tg?: number;
   name?: string;
+  // Никнейм Telegram (@name) — запасной ключ входа, если ID почему-то не совпал.
+  username?: string;
   created: number;
 };
 
@@ -19,6 +21,7 @@ export function rowToUser(r: Record<string, unknown>): User {
     hash: r.hash ? String(r.hash) : undefined,
     tg: r.tg ? Number(r.tg) : undefined,
     name: r.name ? String(r.name) : undefined,
+    username: r.username ? String(r.username) : undefined,
     created: Number(r.created),
   };
 }
@@ -70,6 +73,63 @@ export function checkPassword(password: string, salt: string, hash: string): boo
   return h.length === expected.length && crypto.timingSafeEqual(h, expected);
 }
 
+// Вход по Telegram: у каждого аккаунта Telegram — свой аккаунт в приложении.
+// Порядок поиска: сначала по ID, потом по никнейму (человек мог раньше завести
+// аккаунт по логину и паролю), иначе создаём новый.
+export type TgIdentity = { id: number; name: string; username: string | null };
+
+export async function userFromTelegram(tg: TgIdentity): Promise<User> {
+  const s = await sql();
+  const byId = (await s`SELECT * FROM users WHERE tg = ${String(tg.id)} LIMIT 1`) as Record<string, unknown>[];
+  if (byId[0]) {
+    const user = rowToUser(byId[0]);
+    // Имя и никнейм могли измениться в Telegram — обновляем.
+    if (user.name !== tg.name || (tg.username && user.username !== tg.username)) {
+      await s`UPDATE users SET name = ${tg.name}, username = ${tg.username ?? user.username ?? null} WHERE id = ${user.id}`;
+      user.name = tg.name;
+      user.username = tg.username ?? user.username;
+    }
+    return user;
+  }
+
+  // Никнейм уникален в Telegram: по нему находим старый аккаунт без привязки ID.
+  if (tg.username) {
+    const byName = (await s`SELECT * FROM users WHERE tg IS NULL AND lower(username) = ${tg.username} LIMIT 1`) as Record<string, unknown>[];
+    if (byName[0]) {
+      const user = rowToUser(byName[0]);
+      const taken = (await s`SELECT 1 FROM users WHERE tg = ${String(tg.id)} LIMIT 1`) as unknown[];
+      if (taken.length === 0) {
+        await s`UPDATE users
+          SET tg = ${String(tg.id)}, username = ${tg.username}, name = COALESCE(NULLIF(name, ''), ${tg.name})
+          WHERE id = ${user.id}`;
+        user.tg = tg.id;
+        user.username = tg.username;
+        return user;
+      }
+    }
+  }
+
+  // Совсем новый человек. Никнейм не пишем в колонку username, если он уже занят
+  // другим аккаунтом: иначе два человека делят один ключ входа.
+  const nameTaken = tg.username
+    ? ((await s`SELECT 1 FROM users WHERE lower(username) = ${tg.username} LIMIT 1`) as unknown[]).length > 0
+    : false;
+  const user: User = {
+    id: crypto.randomUUID(),
+    login: null,
+    tg: tg.id,
+    name: tg.name,
+    username: tg.username && !nameTaken ? tg.username : undefined,
+    created: Date.now(),
+  };
+  await s`INSERT INTO users (id, login, tg, name, username, created)
+    VALUES (${user.id}, NULL, ${String(tg.id)}, ${tg.name}, ${user.username ?? null}, ${user.created}::bigint)
+    ON CONFLICT (tg) DO NOTHING`;
+  // Параллельный запрос мог создать того же человека — перечитываем по ID.
+  const again = (await s`SELECT * FROM users WHERE tg = ${String(tg.id)} LIMIT 1`) as Record<string, unknown>[];
+  return again[0] ? rowToUser(again[0]) : user;
+}
+
 export async function userFromRequest(req: Request): Promise<User | null> {
   const h = req.headers.get('authorization') || '';
   const uid = readToken(h.startsWith('Bearer ') ? h.slice(7) : null);
@@ -78,11 +138,11 @@ export async function userFromRequest(req: Request): Promise<User | null> {
 }
 
 export function publicUser(u: User) {
-  return { id: u.id, login: u.login, name: u.name ?? null, tg: !!u.tg };
+  return { id: u.id, login: u.login, name: u.name ?? null, username: u.username ?? null, tg: !!u.tg };
 }
 
 // Проверка подписи данных Telegram Mini App (https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app)
-export function verifyInitData(initData: string): { id: number; name: string } | null {
+export function verifyInitData(initData: string): { id: number; name: string; username: string | null } | null {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token || !initData) return null;
   const params = new URLSearchParams(initData);
@@ -103,7 +163,11 @@ export function verifyInitData(initData: string): { id: number; name: string } |
     const u = JSON.parse(params.get('user') || 'null');
     if (!u || typeof u.id !== 'number') return null;
     const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Друг';
-    return { id: u.id, name: String(name).slice(0, 60) };
+    return {
+      id: Number(u.id),
+      name: String(name).slice(0, 60),
+      username: typeof u.username === 'string' && u.username ? u.username.toLowerCase().slice(0, 32) : null,
+    };
   } catch {
     return null;
   }
