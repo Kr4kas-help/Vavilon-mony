@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { useProfile } from "@/lib/store";
 import LessonArt from "./LessonArt";
+import BudgetWidget from "./BudgetWidget";
 import { buildPlan } from "@/lib/plan";
 import { rub, totalIncome } from "@/lib/types";
 import { quoteOfDay } from "@/lib/wisdom";
@@ -118,6 +119,8 @@ export default function Dashboard() {
   return (
     <div className="dash">
       <div className="dash-art" style={{ backgroundImage: `url(${IMG.hero})` }} aria-hidden />
+      {/* Ползунки направлений, отметка зарплаты и план бюджета — сразу под шагами, как просил заказчик. */}
+
 
       <section className="hero">
         <h1 className="hero-title">Добро пожаловать!</h1>
@@ -163,6 +166,8 @@ export default function Dashboard() {
           </Link>
         </div>
       </section>
+
+      <BudgetWidget />
 
       <div className="row2">
         <Link href="/learn" className="card lesson">

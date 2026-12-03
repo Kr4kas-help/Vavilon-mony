@@ -299,6 +299,8 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
 .dash { width: calc(1201*var(--u)); min-height: calc(990*var(--u)); }
 .dash-art { inset: auto; left: calc(461*var(--u)); top: 0; width: calc(776*var(--u)); height: calc(650*var(--u)); opacity: 1; }
 .hero, .row2, .row3, .quote { position: static; }
+/* Ползунки бюджета — в потоке под шагами; на десктопе карточки идут ниже. */
+.budget { position: relative; z-index: 2; }
 .dash .card, .dash .quote { border-radius: calc(14*var(--u)); }
 .dash-art { z-index: 0; }
 .steps, .progress, .hero-title, .hero-sub, .hero-h2, .lesson, .task, .stat, .quote { z-index: 2; }
@@ -344,6 +346,7 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
 .progress .trk { position: absolute; left: calc(774*var(--u)); top: calc(326*var(--u)); width: calc(211*var(--u)); height: calc(8*var(--u)); margin: 0; }
 .pill-btn { position: absolute; left: calc(774*var(--u)); top: calc(353*var(--u)); width: calc(211*var(--u)); height: calc(38*var(--u)); margin: 0; font-size: calc(16.2*var(--u)); gap: calc(9*var(--u)); pointer-events: auto; }
 .row2 { display: block; margin: 0; }
+.row2 { position: relative; z-index: 2; }
 .lesson, .task { position: absolute; top: calc(414*var(--u)); height: calc(190*var(--u)); margin: 0; }
 .lesson { left: 0; width: calc(648*var(--u)); min-height: 0; }
 .lesson-img { position: absolute; left: 0; top: 0; width: calc(224*var(--u)); height: calc(190*var(--u)); }
@@ -388,6 +391,200 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
 .quote-text h3 { position: absolute; left: calc(174*var(--u)); top: calc(29*var(--u)); font-size: calc(25.3*var(--u)); line-height: calc(30*var(--u)); white-space: nowrap; }
 .quote-text p { position: absolute; left: calc(174*var(--u)); top: calc(63*var(--u)); margin: 0; font-size: calc(19.4*var(--u)); line-height: calc(26*var(--u)); white-space: nowrap; }
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Бюджетный блок на главной: ползунки направлений, отметка зарплаты,   */
+/* роспись плана. Тёмная карточка в общей золотой палитре.              */
+/* ------------------------------------------------------------------ */
+.budget {
+  margin-top: 1.25rem;
+  padding: 1.15rem 1.1rem 1.25rem;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(217, 164, 65, 0.14), transparent 58%),
+    var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+.budget-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.budget-head h2 { font-weight: 400; font-size: 1.35rem; color: #FFF6E4; }
+.budget-month { font-size: 0.86rem; letter-spacing: 0.02em; color: rgba(246, 221, 178, 0.72); white-space: nowrap; }
+.budget-fact { color: #EDBC70; font-weight: 400; }
+.budget-tip { font-size: 0.9rem; line-height: 1.4; color: rgba(246, 221, 178, 0.8); }
+
+.btrs { display: flex; flex-direction: column; gap: 0.85rem; }
+.btr {
+  list-style: none;
+  padding: 0.7rem 0.8rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 164, 65, 0.18);
+  background: rgba(255, 226, 160, 0.045);
+}
+.btr-head { display: flex; align-items: center; gap: 0.45rem; }
+.btr-ico { display: grid; place-items: center; color: var(--gold); flex: none; }
+.btr-ico svg { width: 1.15rem; height: 1.15rem; }
+.btr-title { font-size: 0.98rem; color: #FFF6E4; flex: 1; min-width: 0; }
+.btr-pct { font-size: 1.05rem; color: #EDBC70; font-variant-numeric: tabular-nums; }
+
+.btr-trk {
+  position: relative;
+  height: 0.62rem;
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  background: #3A2D20;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+.btr-trk > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #B5544A, #E08A6E);
+  transition: width 0.35s ease;
+}
+.btr-trk > i[data-kind="reserve"] { background: linear-gradient(90deg, #C9904F, #E9B574); }
+.btr-trk > i[data-kind="goals"] { background: linear-gradient(90deg, #C9A43F, #F0D58A); }
+
+.btr-nums {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+  font-size: 0.86rem;
+  color: rgba(246, 221, 178, 0.8);
+}
+.btr-nums b { color: #FFF6E4; font-weight: 400; }
+.btr-month { color: rgba(246, 221, 178, 0.62); font-variant-numeric: tabular-nums; }
+.btr-note { margin-top: 0.25rem; font-size: 0.78rem; line-height: 1.35; color: rgba(246, 221, 178, 0.55); }
+.btr-extra { margin-top: 0.3rem; font-size: 0.82rem; line-height: 1.35; color: #F0C57A; }
+.btr-extra b { font-weight: 400; color: #FFE0A8; }
+
+/* Отметка зарплаты — прямоугольник с месяцем и суммой, как просил заказчик. */
+.salary { display: flex; flex-direction: column; gap: 0.45rem; }
+.salary-lab { font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(246, 221, 178, 0.55); }
+.salary-marks { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+.salary-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 8.4rem;
+  padding: 0.55rem 0.8rem 0.6rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 164, 65, 0.32);
+  background: rgba(217, 164, 65, 0.08);
+  text-align: left;
+  color: #FFF6E4;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+}
+.salary-add:hover, .salary-add:focus-visible { border-color: var(--gold-hi); background: rgba(217, 164, 65, 0.16); }
+.salary-add:active { transform: scale(0.99); }
+.salary-chip-on { border-color: var(--gold-hi); background: rgba(217, 164, 65, 0.2); box-shadow: inset 0 1px 0 rgba(255, 214, 150, 0.18); }
+.salary-chip-old { cursor: default; opacity: 0.62; min-width: 0; }
+.salary-chip-m { font-size: 0.9rem; color: #FFE0A8; }
+.salary-chip-s { font-size: 0.92rem; color: #FFF6E4; font-variant-numeric: tabular-nums; }
+.salary-chip-i { font-size: 0.72rem; color: rgba(246, 221, 178, 0.6); align-self: flex-end; }
+
+.salary-form { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: flex-end; }
+.salary-f { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.78rem; color: rgba(246, 221, 178, 0.7); min-width: 8rem; flex: 1 1 8rem; }
+.salary-input {
+  height: 2.55rem;
+  padding: 0 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 164, 65, 0.34);
+  background: rgba(0, 0, 0, 0.25);
+  color: #FFF6E4;
+  font: inherit;
+  font-size: 0.95rem;
+  color-scheme: dark;
+}
+.salary-btns { display: flex; gap: 0.45rem; }
+.salary-save, .salary-cancel {
+  height: 2.55rem;
+  padding: 0 1rem;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  border: 1px solid rgba(217, 164, 65, 0.4);
+}
+.salary-save { background: linear-gradient(180deg, #D9A064, #B9844A); color: #2A1A0C; border-color: rgba(255, 214, 150, 0.35); }
+.salary-save:disabled { opacity: 0.5; cursor: default; }
+.salary-cancel { background: transparent; color: #F3DDB5; }
+
+/* План бюджета на месяц. */
+.budget-plan { border-top: 1px solid rgba(217, 164, 65, 0.18); padding-top: 0.8rem; }
+.budget-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #FFF6E4;
+  font: inherit;
+  font-size: 1.02rem;
+  text-align: left;
+  cursor: pointer;
+}
+.budget-toggle > span:first-child { flex: 1; }
+.budget-sum { color: #EDBC70; font-variant-numeric: tabular-nums; }
+.budget-chev { color: var(--gold); flex: none; transition: transform 0.18s ease; }
+.budget-chev-on { transform: rotate(180deg); }
+
+.budget-lines { display: flex; flex-direction: column; gap: 0.32rem; margin-top: 0.55rem; }
+.budget-line {
+  display: grid;
+  grid-template-columns: 0.5rem 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+.budget-lab { color: rgba(255, 246, 228, 0.86); min-width: 0; }
+.budget-rub { color: #FFF6E4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.budget-pc { width: 2.6rem; text-align: right; color: rgba(246, 221, 178, 0.6); font-variant-numeric: tabular-nums; }
+.budget-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #8A978F; }
+.budget-dot[data-key="debtMin"] { background: #B5544A; }
+.budget-dot[data-key="debtExtra"] { background: #C9776D; }
+.budget-dot[data-key="reserve"] { background: #D9A441; }
+.budget-dot[data-key="wishes"] { background: #F0D58A; }
+.budget-dot[data-key="growth"] { background: #5B8FB9; }
+
+.budget-stripe { display: flex; height: 0.42rem; margin-top: 0.7rem; border-radius: 999px; overflow: hidden; background: #3A2D20; }
+.budget-stripe > i { display: block; height: 100%; background: #8A978F; }
+.budget-stripe > i[data-key="debtMin"] { background: #B5544A; }
+.budget-stripe > i[data-key="debtExtra"] { background: #C9776D; }
+.budget-stripe > i[data-key="reserve"] { background: #D9A441; }
+.budget-stripe > i[data-key="wishes"] { background: #F0D58A; }
+.budget-stripe > i[data-key="growth"] { background: #5B8FB9; }
+
+.budget-foot { margin-top: 0.6rem; font-size: 0.8rem; line-height: 1.45; color: rgba(246, 221, 178, 0.62); }
+.budget-foot b { color: #FFE0A8; font-weight: 400; }
+.budget-link { color: #EDBC70; text-decoration: underline; text-underline-offset: 2px; }
+
+@media (min-width: 640px) {
+  .budget { padding: 1.35rem 1.4rem 1.5rem; }
+  .btrs { gap: 1rem; }
+  .btr { padding: 0.85rem 0.95rem 0.9rem; }
+  .btr-title { font-size: 1.05rem; }
+  .budget-line { font-size: 0.95rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
 * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+@media (min-width: 1180px) {
+  /* На десктопе у главной фиксированная высота, карточки идут абсолютом.
+     Блок бюджета ставим в поток: отступ сверху расчищает место под шагами. */
+  .budget { margin: calc(392*var(--u)) 0 calc(20*var(--u)); max-width: calc(1201*var(--u)); }
+  .dash { height: auto; padding-bottom: calc(24*var(--u)); }
+}
+

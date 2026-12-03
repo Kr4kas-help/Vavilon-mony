@@ -18,8 +18,16 @@ const kinds: [DebtKind, string][] = [
 export default function MoneySteps() {
   const { profile: p, update } = useProfile();
 
-  const patchDebt = (id: string, patch: Partial<Debt>) =>
-    update({ debts: p.debts.map((d) => (d.id === id ? { ...d, ...patch } : d)) });
+  // Сумма долгов на старте: чтобы на главной ползунок показывал, сколько уже погашено.
+  const rememberStart = (debts: Debt[]) => {
+    const total = debts.reduce((s, d) => s + Math.max(0, d.balance), 0);
+    const next = Math.max(p.debtStart || 0, total);
+    return next !== p.debtStart ? { debtStart: next } : {};
+  };
+  const patchDebt = (id: string, patch: Partial<Debt>) => {
+    const debts = p.debts.map((d) => (d.id === id ? { ...d, ...patch } : d));
+    update({ debts, ...rememberStart(debts) });
+  };
   const patchWish = (id: string, patch: Partial<Wish>) =>
     update({ wishes: p.wishes.map((w) => (w.id === id ? { ...w, ...patch } : w)) });
 
@@ -108,9 +116,10 @@ export default function MoneySteps() {
         <button
           type='button'
           className='btn btn-primary'
-          onClick={() =>
-            update({ debts: [...p.debts, { id: uid(), kind: 'credit', name: '', balance: 0, monthly: 0, rate: 0 }] })
-          }
+          onClick={() => {
+            const debts = [...p.debts, { id: uid(), kind: 'credit' as const, name: '', balance: 0, monthly: 0, rate: 0 }];
+            update({ debts, ...rememberStart(debts) });
+          }}
         >
           Добавить долг
         </button>
