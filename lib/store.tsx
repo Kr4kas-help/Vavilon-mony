@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { emptyProfile, type Profile } from "./types";
 import { migrateAllocation } from "./allocation";
+import { syncSnapshot } from "./history";
 import { initData, initTelegram } from "./tg";
 
 const TOKEN = "mw:token";
@@ -227,7 +228,15 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const update = useCallback((patch: Partial<Profile>) => {
-    setProfile((p) => ({ ...p, ...patch }));
+    setProfile((p) => {
+      const next = { ...p, ...patch };
+      // Если человек отметил зарплату в этом месяце, любые правки — проценты,
+      // расходы, отметка — обновляют снимок месяца. Прошлые месяцы не трогаем:
+      // они уже случились.
+      if (Object.prototype.hasOwnProperty.call(patch, "history")) return next;
+      next.history = syncSnapshot(p, patch);
+      return next;
+    });
   }, []);
 
   const reset = useCallback(() => setProfile(emptyProfile), []);

@@ -8,6 +8,8 @@ import PracticeCard from "./PracticeCard";
 import LessonsProgress from "./LessonsProgress";
 import { buildPlan } from "@/lib/plan";
 import { buildStage } from "@/lib/stage";
+import { savedFrom } from "@/lib/history";
+import { useMonth } from "@/lib/use-month";
 import { allLessons } from "@/lib/lessons/data";
 import { rub, totalIncome } from "@/lib/types";
 import { quoteOfDay } from "@/lib/wisdom";
@@ -98,7 +100,12 @@ function Arrow({ className = "round-go" }: { className?: string }) {
 
 export default function Dashboard() {
   const { profile: p, ready } = useProfile();
-  const plan = useMemo(() => buildPlan(p), [p]);
+  const cur = useMonth();
+  // Хуки — до раннего возврата, иначе порядок вызовов меняется между рендерами.
+  const plan = useMemo(() => buildPlan(p, cur), [p, cur]);
+  // Накопления — из истории месяцев, чтобы стадия совпадала с ползунками.
+  const savedReserve = useMemo(() => (p.ageGroup ? savedFrom(p, "savedReserve", cur).total : 0), [p, cur]);
+  const savedWishes = useMemo(() => (p.ageGroup ? savedFrom(p, "savedWishes", cur).total : 0), [p, cur]);
   const quote = quoteOfDay();
   if (!ready) return null;
 
@@ -112,7 +119,6 @@ export default function Dashboard() {
   const pct = Math.round((done / LESSONS_TOTAL) * 100);
 
   // Стадия пути — по фактическим данным, а не по номеру шага анкеты.
-  const reserveRow = plan.ok ? plan.rows[0] : undefined;
   const reserveTarget = Math.max((p.mandatory > 0 ? p.mandatory : income * 0.5) * 3, 10_000);
   const stageInfo = buildStage(p, {
     owed,
@@ -120,9 +126,9 @@ export default function Dashboard() {
     income,
     free: plan.ok ? plan.free : 0,
     planOk: plan.ok,
-    reserveSaved: reserveRow ? reserveRow.reserveTotal : 0,
+    reserveSaved: savedReserve,
     reserveTarget,
-    wishSaved: reserveRow ? reserveRow.wishSaved : 0,
+    wishSaved: savedWishes,
     wishTarget: p.wishes.reduce((sum, w) => sum + Math.max(0, w.cost), 0),
   });
   const stage = stageInfo.current;
