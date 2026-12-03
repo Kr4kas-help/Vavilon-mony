@@ -24,11 +24,16 @@ export type Profile = {
   debtStart: number;
   // Пройденные уроки: сохраняются, чтобы прогресс не сбрасывался между заходами.
   lessonsDone: LessonDone[];
+  // От какой суммы считать план: от дохода в анкете или от фактической отметки зарплаты.
+  // "mark" — раздел «Мои финансы» и главная считают от отметки за текущий месяц.
+  planBasis: PlanBasis;
 };
+
+export type PlanBasis = "income" | "mark";
 export const emptyProfile: Profile = {
   ageGroup: null, family: null, source: null, incomeType: null, problems: [], goals: [], income: 0, partnerIncome: 0,
   mandatory: 0, allocation: { mandatory: 50, debt: 35, reserve: 10, wishes: 5, growth: 0 }, debts: [], wishes: [], expenses: [],
-  reviewDone: false, largeText: false, step: 0, salaryMarks: [], debtStart: 0, lessonsDone: [],
+  reviewDone: false, largeText: false, step: 0, salaryMarks: [], debtStart: 0, lessonsDone: [], planBasis: "mark",
 };
 export const uid = () => Math.random().toString(36).slice(2, 10);
 export const totalIncome = (p: Profile) => p.income + (p.partnerIncome || 0);

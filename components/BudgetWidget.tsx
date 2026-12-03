@@ -126,6 +126,41 @@ export default function BudgetWidget() {
         </span>
       </div>
 
+      {/* От какой суммы считать план. Выбор один для главной и «Моих финансов». */}
+      <div className="basis" role="group" aria-label="От какой суммы считать план">
+        <button
+          type="button"
+          className="basis-btn"
+          aria-pressed={p.planBasis !== "income"}
+          onClick={() => {
+            update({ planBasis: "mark" });
+            tap();
+          }}
+        >
+          От отметки зарплаты
+        </button>
+        <button
+          type="button"
+          className="basis-btn"
+          aria-pressed={p.planBasis === "income"}
+          onClick={() => {
+            update({ planBasis: "income" });
+            tap();
+          }}
+        >
+          От дохода в анкете
+        </button>
+        <span className="basis-sum" aria-live="polite">
+          {rub(b.basis)}
+        </span>
+      </div>
+
+      {p.planBasis !== "income" && !b.mark && b.income > 0 && (
+        <p className="basis-note">
+          Отметки за {monthLabel(b.currentMonth)} пока нет — считаем от дохода в анкете {rub(b.income)}.
+        </p>
+      )}
+
       {b.tip && <p className="budget-tip">{b.tip}</p>}
 
       <ul className="btrs">

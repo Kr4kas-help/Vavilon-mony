@@ -96,13 +96,39 @@ export default function Settings() {
         <h2 id="shares-h">Доли бюджета</h2>
         <p className="prose-line mt-2 text-ink/75">
           Проценты считаются от свободных денег — того, что остаётся после обязательных расходов и платежей по
-          долгам. Ровно эти же проценты показывает раздел «Мои финансы» и главная страница.
+          долгам. Ровно эти же проценты и суммы показывает раздел «Мои финансы» и главная страница.
         </p>
+
+        {/* От какой суммы считать: доход из анкеты или фактическая отметка зарплаты. */}
+        <div className="basis mt-4" role="group" aria-label="От какой суммы считать бюджет">
+          <button
+            type="button"
+            className="basis-btn"
+            aria-pressed={p.planBasis !== "income"}
+            onClick={() => update({ planBasis: "mark" })}
+          >
+            От отметки зарплаты
+          </button>
+          <button
+            type="button"
+            className="basis-btn"
+            aria-pressed={p.planBasis === "income"}
+            onClick={() => update({ planBasis: "income" })}
+          >
+            От дохода в анкете
+          </button>
+          <span className="basis-sum">{rub(plan.basis)}</span>
+        </div>
+        {p.planBasis !== "income" && !plan.markMonth && (
+          <p className="basis-note mt-2">
+            Отметки за этот месяц пока нет — считаем от дохода в анкете. Отметить зарплату можно на главной.
+          </p>
+        )}
 
         <dl className="share-base">
           <div>
-            <dt>Доход</dt>
-            <dd>{rub(plan.ok ? p.income + (p.partnerIncome || 0) : 0)}</dd>
+            <dt>{plan.basisSource === "mark" ? "Отмеченная зарплата" : "Доход"}</dt>
+            <dd>{rub(plan.ok ? plan.basis : 0)}</dd>
           </div>
           <div>
             <dt>Обязательные расходы</dt>

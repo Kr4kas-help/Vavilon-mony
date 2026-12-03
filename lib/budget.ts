@@ -4,6 +4,7 @@
 import { buildPlan, months, planPercents, type Plan } from "./plan";
 import { ALLOC_LABEL } from "./allocation";
 import { rub, totalIncome, uid, type Profile, type SalaryMark } from "./types";
+import { monthKey, monthLabel } from "./month";
 
 export type TrackKind = "debts" | "reserve" | "goals";
 
@@ -34,7 +35,7 @@ export type Budget = {
   income: number;
   // На что опираемся: отметка зарплаты или доход из анкеты.
   basis: number;
-  basisSource: "mark" | "plan";
+  basisSource: "mark" | "income";
   mark: SalaryMark | null;
   currentMonth: string;
   // Сколько месяцев зарплата уже отмечена — по нему оцениваем накопления.
@@ -48,19 +49,7 @@ export type Budget = {
   plan: Plan;
 };
 
-export const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-
-const MONTHS_NOM = [
-  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
-];
-
-// «Ноябрь 2026» из 2026-11.
-export function monthLabel(key: string): string {
-  const [y, m] = key.split("-").map(Number);
-  const name = MONTHS_NOM[(m || 1) - 1] ?? "";
-  return `${name} ${y}`;
-}
+export { monthKey, monthLabel } from "./month";
 
 // Короткая запись для отметки: «Ноябрь 2026 · 65 000 ₽».
 export const markLabel = (m: SalaryMark) => `${monthLabel(m.month)} · ${rub(m.amount)}`;
@@ -79,25 +68,21 @@ const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : 0);
 const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 export function buildBudget(p: Profile): Budget {
+  // План уже считает от нужной базы: отметка зарплаты или доход из анкеты.
+  // Здесь ничего не пересчитываем, иначе цифры разойдутся с «Моими финансами».
   const plan = buildPlan(p);
   const income = totalIncome(p);
   const currentMonth = monthKey();
   const marks = p.salaryMarks ?? [];
   const mark = marks.find((m) => m.month === currentMonth) ?? null;
-  const basis = mark && mark.amount > 0 ? mark.amount : income;
-  const basisSource: Budget["basisSource"] = mark && mark.amount > 0 ? "mark" : "plan";
+  const basis = plan.basis;
+  const basisSource: Budget["basisSource"] = plan.basisSource;
 
   const row = plan.ok ? plan.rows[0] : undefined;
   const owed = p.debts.reduce((s, d) => s + Math.max(0, d.balance), 0);
   const minPay = p.debts.reduce((s, d) => s + Math.max(0, d.monthly), 0);
-
-  // Обязательные и минимальные платежи — фиксированные суммы из договоров, их не масштабируем.
   const obligations = p.mandatory + minPay;
-  const scale = basisSource === "mark" && income > obligations
-    ? Math.max(0, (basis - obligations) / Math.max(1, income - obligations))
-    : 1;
-  // Денег меньше обязательных сумм — свободных направлений в этом месяце нет, но в минус не уходим.
-  const money = (v: number) => Math.max(0, Math.round(v * scale));
+  const money = (v: number) => Math.max(0, Math.round(v));
 
   const debtMonthPlan = row ? row.debts : 0;
   const debtExtraPlan = Math.max(0, debtMonthPlan - minPay);
