@@ -1,0 +1,143 @@
+{
+ "count": 34,
+ "heroes": [
+  {
+   "path": "/lessons/gp/gp-act.webp",
+   "bytes": 80560
+  },
+  {
+   "path": "/lessons/gp/gp-advice.webp",
+   "bytes": 64026
+  },
+  {
+   "path": "/lessons/gp/gp-debts.webp",
+   "bytes": 47132
+  },
+  {
+   "path": "/lessons/gp/gp-expenses.webp",
+   "bytes": 71386
+  },
+  {
+   "path": "/lessons/gp/gp-future.webp",
+   "bytes": 126184
+  },
+  {
+   "path": "/lessons/gp/gp-gold.webp",
+   "bytes": 89868
+  },
+  {
+   "path": "/lessons/gp/gp-home.webp",
+   "bytes": 50110
+  },
+  {
+   "path": "/lessons/gp/gp-protect.webp",
+   "bytes": 45784
+  },
+  {
+   "path": "/lessons/gp/gp-purse.webp",
+   "bytes": 45972
+  },
+  {
+   "path": "/lessons/gp/gp-skill.webp",
+   "bytes": 61718
+  },
+  {
+   "path": "/lessons/ms/ms-compare.webp",
+   "bytes": 70364
+  },
+  {
+   "path": "/lessons/ms/ms-discount.webp",
+   "bytes": 89602
+  },
+  {
+   "path": "/lessons/ms/ms-income.webp",
+   "bytes": 64364
+  },
+  {
+   "path": "/lessons/ms/ms-pause.webp",
+   "bytes": 62150
+  },
+  {
+   "path": "/lessons/ms/ms-pleasure.webp",
+   "bytes": 54160
+  },
+  {
+   "path": "/lessons/ms/ms-small.webp",
+   "bytes": 51648
+  },
+  {
+   "path": "/lessons/ms/ms-talk.webp",
+   "bytes": 117994
+  }
+ ],
+ "thumbs": [
+  {
+   "path": "/lessons/gp/gp-act-thumb.webp",
+   "bytes": 14528
+  },
+  {
+   "path": "/lessons/gp/gp-advice-thumb.webp",
+   "bytes": 12530
+  },
+  {
+   "path": "/lessons/gp/gp-debts-thumb.webp",
+   "bytes": 8174
+  },
+  {
+   "path": "/lessons/gp/gp-expenses-thumb.webp",
+   "bytes": 12768
+  },
+  {
+   "path": "/lessons/gp/gp-future-thumb.webp",
+   "bytes": 25240
+  },
+  {
+   "path": "/lessons/gp/gp-gold-thumb.webp",
+   "bytes": 16638
+  },
+  {
+   "path": "/lessons/gp/gp-home-thumb.webp",
+   "bytes": 8986
+  },
+  {
+   "path": "/lessons/gp/gp-protect-thumb.webp",
+   "bytes": 8046
+  },
+  {
+   "path": "/lessons/gp/gp-purse-thumb.webp",
+   "bytes": 8458
+  },
+  {
+   "path": "/lessons/gp/gp-skill-thumb.webp",
+   "bytes": 11036
+  },
+  {
+   "path": "/lessons/ms/ms-compare-thumb.webp",
+   "bytes": 12488
+  },
+  {
+   "path": "/lessons/ms/ms-discount-thumb.webp",
+   "bytes": 15508
+  },
+  {
+   "path": "/lessons/ms/ms-income-thumb.webp",
+   "bytes": 11326
+  },
+  {
+   "path": "/lessons/ms/ms-pause-thumb.webp",
+   "bytes": 12766
+  },
+  {
+   "path": "/lessons/ms/ms-pleasure-thumb.webp",
+   "bytes": 9532
+  },
+  {
+   "path": "/lessons/ms/ms-small-thumb.webp",
+   "bytes": 8684
+  },
+  {
+   "path": "/lessons/ms/ms-talk-thumb.webp",
+   "bytes": 24870
+  }
+ ]
+}
