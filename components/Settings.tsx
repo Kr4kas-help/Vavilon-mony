@@ -80,19 +80,6 @@ export default function Settings() {
         </div>
       </section>
 
-      <section className="card p-5">
-        <h2>Внешний вид</h2>
-        <p className="prose-line mt-2 text-ink/75">Крупный шрифт и большие кнопки — удобнее читать и нажимать.</p>
-        <button
-          type="button"
-          className={"btn mt-4 " + (p.largeText ? "btn-primary" : "btn-ghost")}
-          aria-pressed={p.largeText}
-          onClick={() => update({ largeText: !p.largeText })}
-        >
-          {p.largeText ? "Крупный шрифт включён" : "Включить крупный шрифт"}
-        </button>
-      </section>
-
       <section className="card p-5" aria-labelledby="shares-h">
         <h2 id="shares-h">Доли бюджета</h2>
         <p className="prose-line mt-2 text-ink/75">
