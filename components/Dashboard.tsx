@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useProfile } from "@/lib/store";
+import BudgetWidget from "./BudgetWidget";
 import PracticeCard from "./PracticeCard";
 import LessonsProgress from "./LessonsProgress";
 import { buildPlan } from "@/lib/plan";
@@ -165,6 +166,8 @@ export default function Dashboard() {
           </Link>
         </div>
       </section>
+
+      <BudgetWidget />
 
       <div className="row2 row-main">
         <PracticeCard />
