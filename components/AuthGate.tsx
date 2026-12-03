@@ -5,16 +5,11 @@ import { useAuth } from "@/lib/store";
 import { initData } from "@/lib/tg";
 import { Ziggurat } from "./Art";
 
-// Экран загрузки: полноэкранная картинка с названием поверх неё.
+// Экран загрузки: полноэкранная картинка как есть — название уже в ней.
 function Splash() {
   return (
-    <div className="splash">
-      <div className="splash-veil" aria-hidden />
-      <div className="splash-center">
-        <p className="splash-title">Money Wise</p>
-        <span className="splash-line" aria-hidden />
-        <p className="splash-sub">Из долгов — к мечте</p>
-      </div>
+    <div className="splash" role="img" aria-label="Money Wise. Из долгов — к мечте">
+      <h1 className="sr-only">Money Wise</h1>
     </div>
   );
 }
