@@ -16,7 +16,7 @@ function LessonView({ section, lesson, index, onBack }: { section: Section; less
         ← Все разделы
       </button>
       <div className="card overflow-hidden">
-        <LessonArt lesson={lesson} eager className="rounded-none" />
+        <LessonArt lesson={lesson} eager rounded={false} />
         <div className="p-6">
           <p className="text-ink/60">
             {section.title} · Урок {index + 1} из {section.lessons.length}
@@ -131,19 +131,19 @@ export default function LearnPage() {
             </div>
 
             {s.lessons.length > 0 && (
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {s.lessons.map((l, li) => (
                   <button
                     key={l.id}
                     type="button"
-                    className="choice text-left"
+                    className="choice flex-col items-stretch gap-3 p-3"
                     onClick={() => setActive({ section: s, lesson: l, index: li })}
                   >
-                    <LessonArt lesson={l} variant="thumb" className="w-28 shrink-0 sm:w-32" />
-                    <span>
-                      <span className="block font-medium">{l.title}</span>
+                    <LessonArt lesson={l} variant="thumb" rounded={false} className="rounded-lg" />
+                    <span className="block w-full px-1 pb-1">
+                      <span className="block font-medium leading-snug">{l.title}</span>
                       <span className="mt-1 block text-ink/60" style={{ fontSize: "var(--fs-small)" }}>
-                        {l.minutes} мин · открыть урок →
+                        Урок {li + 1} · {l.minutes} мин · открыть →
                       </span>
                     </span>
                   </button>
