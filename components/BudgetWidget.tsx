@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useProfile } from "@/lib/store";
 import { buildBudget, monthKey, monthLabel, monthsLeft, type Track } from "@/lib/budget";
+import { useMonth } from "@/lib/use-month";
 import { rub } from "@/lib/types";
 import { tap } from "@/lib/tg";
 
@@ -91,9 +92,11 @@ function TrackBar({ t }: { t: Track }) {
 
 export default function BudgetWidget() {
   const { profile: p, update, ready } = useProfile();
-  const b = useMemo(() => buildBudget(p), [p]);
+  // Месяц сам переключается при наступлении нового, даже если приложение было открыто.
+  const cur = useMonth();
+  const b = useMemo(() => buildBudget(p, cur), [p, cur]);
   const [edit, setEdit] = useState(false);
-  const [month, setMonth] = useState(monthKey());
+  const [month, setMonth] = useState(cur);
   const [amount, setAmount] = useState("");
   const [open, setOpen] = useState(true);
   if (!ready) return null;
@@ -169,8 +172,16 @@ export default function BudgetWidget() {
         ))}
       </ul>
 
-      <div className="salary">
-        <p className="salary-lab">Зарплата за месяц</p>
+      <div className={"salary" + (!b.mark && b.income > 0 ? " salary-new" : "")}>
+        <p className="salary-lab">
+          Зарплата за месяц
+          {!b.mark && b.income > 0 && <span className="salary-new-tag">нужно отметить</span>}
+        </p>
+        {!b.mark && b.income > 0 && !edit && (
+          <p className="salary-call">
+            Наступил {monthLabel(b.currentMonth).toLowerCase()} — отметьте зарплату, и все суммы пересчитаются.
+          </p>
+        )}
         {edit ? (
           <div className="salary-form">
             <label className="salary-f">
@@ -218,6 +229,7 @@ export default function BudgetWidget() {
               <span className="salary-chip-i" aria-hidden>
                 {b.mark ? "изм." : "+"}
               </span>
+
             </button>
             {(p.salaryMarks ?? [])
               .filter((m) => m.month !== b.currentMonth)
