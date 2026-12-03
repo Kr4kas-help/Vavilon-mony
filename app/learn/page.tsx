@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import LessonArt from "@/components/LessonArt";
+import VideoList from "@/components/VideoList";
 import { useProfile } from "@/lib/store";
 import { sections } from "@/lib/lessons/sections";
 import type { Lesson, Section } from "@/lib/lessons/types";
@@ -142,6 +143,7 @@ export default function LearnPage() {
         <h1>Обучение</h1>
         <p className="prose-line mt-2 text-ink/75">
           {ready} уроков в открытых разделах: правила, мудрость Вавилона, практика и изменение мышления.
+          {" "}Ещё 5 видео в разделе «Психология денег».
           {doneCount > 0 && <> Пройдено: {doneCount}.</>}
         </p>
       </div>
@@ -154,8 +156,13 @@ export default function LearnPage() {
                 <h2 className="text-lg">{s.title}</h2>
                 <p className="text-ink/60">{s.subtitle}</p>
               </div>
-              <strong>{s.lessons.length > 0 ? s.lessons.length + " уроков" : "скоро"}</strong>
+              <strong>
+                {s.videos ? "5 видео" : s.lessons.length > 0 ? s.lessons.length + " уроков" : "скоро"}
+              </strong>
             </div>
+
+            {/* Лента видео: нажатие открывает плеер прямо здесь. */}
+            {s.videos && <VideoList />}
 
             {s.lessons.length > 0 && (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -179,7 +186,7 @@ export default function LearnPage() {
               </div>
             )}
 
-            {s.lessons.length === 0 && s.pending && (
+            {s.lessons.length === 0 && !s.videos && s.pending && (
               <p className="mt-2 text-ink/60" style={{ fontSize: "var(--fs-small)" }}>
                 {s.pending}
               </p>
