@@ -6,6 +6,8 @@ import LessonArt from "@/components/LessonArt";
 import VideoList from "@/components/VideoList";
 import { useProfile } from "@/lib/store";
 import { sections } from "@/lib/lessons/sections";
+import { videos } from "@/lib/videos";
+import { tap } from "@/lib/tg";
 import type { Lesson, Section } from "@/lib/lessons/types";
 
 function LessonView({ section, lesson, index, onBack }: { section: Section; lesson: Lesson; index: number; onBack: () => void }) {
@@ -121,7 +123,10 @@ function LessonView({ section, lesson, index, onBack }: { section: Section; less
 export default function LearnPage() {
   const { profile: p } = useProfile();
   const [active, setActive] = useState<{ section: Section; lesson: Lesson; index: number } | null>(null);
+  // Открытые разделы. По умолчанию открыт первый — остальные свёрнуты,
+  // чтобы лента не растягивалась на много экранов.
   const doneIds = new Set((p.lessonsDone ?? []).map((x) => x.id));
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set(sections.length ? [sections[0].id] : []));
 
   if (active) {
     return (
@@ -136,63 +141,109 @@ export default function LearnPage() {
 
   const ready = sections.filter((s) => s.lessons.length > 0).reduce((n, s) => n + s.lessons.length, 0);
   const doneCount = sections.reduce((n, s) => n + s.lessons.filter((l) => doneIds.has(l.id)).length, 0);
+  const allOpen = sections.every((s) => openIds.has(s.id));
+
+  const toggle = (id: string) => {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    tap();
+  };
+  const toggleAll = () => {
+    setOpenIds(allOpen ? new Set() : new Set(sections.map((s) => s.id)));
+    tap();
+  };
 
   return (
     <div className="space-y-6">
       <div>
         <h1>Обучение</h1>
         <p className="prose-line mt-2 text-ink/75">
-          {ready} уроков в открытых разделах: правила, мудрость Вавилона, практика и изменение мышления.
-          {" "}Ещё 5 видео в разделе «Психология денег».
+          {ready} уроков в открытых разделах и 5 видео по психологии денег.
           {doneCount > 0 && <> Пройдено: {doneCount}.</>}
         </p>
       </div>
 
-      <div className="card overflow-hidden">
-        {sections.map((s) => (
-          <div key={s.id} className="border-b border-white/10 p-4 last:border-b-0">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg">{s.title}</h2>
-                <p className="text-ink/60">{s.subtitle}</p>
-              </div>
-              <strong>
-                {s.videos ? "5 видео" : s.lessons.length > 0 ? s.lessons.length + " уроков" : "скоро"}
-              </strong>
-            </div>
+      <div className="learn-bar">
+        <button type="button" className="learn-all" onClick={toggleAll} aria-expanded={allOpen}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={allOpen ? "learn-chev learn-chev-on" : "learn-chev"}>
+            <path d="M6 9.5l6 6 6-6" />
+          </svg>
+          {allOpen ? "Свернуть всё" : "Развернуть всё"}
+        </button>
+        <span className="learn-hint">
+          {openIds.size} из {sections.length} разделов открыто
+        </span>
+      </div>
 
-            {/* Лента видео: нажатие открывает плеер прямо здесь. */}
-            {s.videos && <VideoList />}
-
-            {s.lessons.length > 0 && (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {s.lessons.map((l, li) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    className="choice flex-col items-stretch gap-3 p-3"
-                    onClick={() => setActive({ section: s, lesson: l, index: li })}
-                  >
-                    <LessonArt lesson={l} variant="thumb" rounded={false} className="rounded-lg" />
-                    <span className="block w-full px-1 pb-1">
-                      <span className="block font-medium leading-snug">{l.title}</span>
-                      <span className="mt-1 block text-ink/60" style={{ fontSize: "var(--fs-small)" }}>
-                        Урок {li + 1} · {l.minutes} мин
-                        {doneIds.has(l.id) ? " · пройден ✓" : " · открыть →"}
-                      </span>
+      <div className="card learn-list">
+        {sections.map((s) => {
+          const open = openIds.has(s.id);
+          const doneHere = s.lessons.filter((l) => doneIds.has(l.id)).length;
+          const total = s.videos ? videos.length : s.lessons.length;
+          const counter = s.videos ? `${total} видео` : total > 0 ? `${total} уроков` : "скоро";
+          return (
+            <div key={s.id} className="learn-sec">
+              <h2 className="learn-h2">
+                <button
+                  type="button"
+                  className="learn-head"
+                  onClick={() => toggle(s.id)}
+                  aria-expanded={open}
+                  aria-controls={"sec-" + s.id}
+                >
+                  <span className="learn-head-main">
+                    <span className="learn-title">{s.title}</span>
+                    <span className="learn-sub">{s.subtitle}</span>
+                  </span>
+                  <span className="learn-head-side">
+                    <span className="learn-count">
+                      {counter}
+                      {!s.videos && doneHere > 0 && <b className="learn-count-done"> · {doneHere} ✓</b>}
                     </span>
-                  </button>
-                ))}
-              </div>
-            )}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={open ? "learn-chev learn-chev-on" : "learn-chev"}>
+                      <path d="M6 9.5l6 6 6-6" />
+                    </svg>
+                  </span>
+                </button>
+              </h2>
 
-            {s.lessons.length === 0 && !s.videos && s.pending && (
-              <p className="mt-2 text-ink/60" style={{ fontSize: "var(--fs-small)" }}>
-                {s.pending}
-              </p>
-            )}
-          </div>
-        ))}
+              <div id={"sec-" + s.id} className="learn-body" hidden={!open}>
+                {/* Лента видео: нажатие открывает плеер прямо здесь. */}
+                {s.videos && <VideoList />}
+
+                {s.lessons.length > 0 && (
+                  <div className="learn-grid">
+                    {s.lessons.map((l, li) => (
+                      <button
+                        key={l.id}
+                        type="button"
+                        className="choice flex-col items-stretch gap-3 p-3"
+                        onClick={() => setActive({ section: s, lesson: l, index: li })}
+                      >
+                        <LessonArt lesson={l} variant="thumb" rounded={false} className="rounded-lg" />
+                        <span className="block w-full px-1 pb-1">
+                          <span className="block font-medium leading-snug">{l.title}</span>
+                          <span className="mt-1 block text-ink/60" style={{ fontSize: "var(--fs-small)" }}>
+                            Урок {li + 1} · {l.minutes} мин
+                            {doneIds.has(l.id) ? " · пройден ✓" : " · открыть →"}
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {s.lessons.length === 0 && !s.videos && s.pending && (
+                  <p className="learn-pending">{s.pending}</p>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <Link href="/rules" className="btn btn-gold">
