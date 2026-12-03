@@ -10,10 +10,8 @@ export type VideoItem = {
   about: string;
   // Автор канала — указываем честно, чьё это видео.
   author: string;
-  // Обложка: локальная копия или постер в стиле приложения.
+  // Обложка: локальная копия кадра с YouTube.
   cover: string;
-  // true — это наша обложка-постер, а не кадр с YouTube.
-  ownCover?: boolean;
 };
 
 export const videos: VideoItem[] = [
@@ -23,7 +21,6 @@ export const videos: VideoItem[] = [
     about: "22 различия в мышлении богатых и всех остальных.",
     author: "Михаил Тимочко",
     cover: "/video/i6tlsKQH4zs.jpg",
-    ownCover: true,
   },
   {
     id: "jPIb_5RaejQ",
@@ -52,7 +49,6 @@ export const videos: VideoItem[] = [
     about: "Почему время важнее суммы — правило, которое меняет всё.",
     author: "Дмитрий Кокорев",
     cover: "/video/Tjjf9K8C-s0.jpg",
-    ownCover: true,
   },
 ];
 
