@@ -91,9 +91,17 @@ export function buildBudget(p: Profile, now: string = monthKey()): Budget {
   // Прогресс накоплений оцениваем по отметкам зарплаты: сколько месяцев человек уже отложил по плану.
   // Если отметок нет, считаем один месяц — тот, что заложен планом на текущий.
   const markedMonths = marks.filter((m) => m.month <= currentMonth && m.amount > 0).length;
-  const countedMonths = markedMonths > 0 ? markedMonths : 1;
-  const reserveSaved = Math.max(row ? row.reserveTotal : 0, Math.round(reserveMonthPlan * countedMonths));
-  const goalsSaved = Math.max(row ? row.wishSaved : 0, Math.round(goalsMonthPlan * countedMonths));
+  // Пока не было ни одного месяца с взносом, накоплений нет. Раньше здесь
+  // засчитывался «один месяц по умолчанию», и при нулевом взносе показывалось
+  // «0 из 120 000», хотя откладывать было нечего.
+  const reserveSaved = markedMonths > 0
+    ? Math.max(row ? row.reserveTotal : 0, Math.round(reserveMonthPlan * markedMonths))
+    : 0;
+  const goalsSaved = markedMonths > 0
+    ? Math.max(row ? row.wishSaved : 0, Math.round(goalsMonthPlan * markedMonths))
+    : 0;
+  // Сколько месяцев реально копили — для честной подписи под целью.
+  const savingMonths = markedMonths;
 
   const freePlan = Math.max(0, income - obligations);
   const freeFact = Math.max(0, basis - obligations);
@@ -113,12 +121,13 @@ export function buildBudget(p: Profile, now: string = monthKey()): Budget {
     target: debtStart,
     monthly: money(debtMonthPlan),
     extra: money(debtExtraPlan),
-    pct: debtStart > 0 ? clampPct(pct(debtPaid, debtStart)) : 100,
+    // Нет долгов — нечего показывать на полосе: пустой трек вместо обманчивых 100%.
+    pct: owed <= 0.5 ? 0 : debtStart > 0 ? clampPct(pct(debtPaid, debtStart)) : 0,
     share: planPercents(p).debt,
-    status: owed <= 0.5 ? "done" : notEnough ? "behind" : "ok",
+    status: owed <= 0.5 ? "empty" : notEnough ? "behind" : "ok",
     note: owed > 0
       ? `Осталось ${rub(owed)}: по графику ${rub(minPay)}` + (debtExtraPlan > 0.5 ? ` и досрочно ${rub(money(debtExtraPlan))}` : "")
-      : "Долгов нет — направление свободно",
+      : "Долгов нет — доля переходит подушке и целям",
   };
 
   const reserveTarget = Math.max((p.mandatory > 0 ? p.mandatory : Math.max(income * 0.5, 10_000)) * 3, 10_000);
@@ -135,7 +144,9 @@ export function buildBudget(p: Profile, now: string = monthKey()): Budget {
     note:
       reserveSaved >= reserveTarget
         ? `Собрано ${rub(reserveSaved)} — можно перевести взнос в цели`
-        : `Цель ${rub(reserveTarget)} — три месяца жизни. Оценка по ${markedMonths || 1} мес. отметок`,
+        : reserveMonthPlan <= 0.5
+          ? `Цель ${rub(reserveTarget)} — три месяца жизни. Пока нечего откладывать: свободных денег нет`
+          : `Цель ${rub(reserveTarget)} — три месяца жизни. Копим ${savingMonths > 0 ? savingMonths + " мес." : "с этого месяца"}`,
   };
 
   const goalsTarget = p.wishes.reduce((s, w) => s + Math.max(0, w.cost), 0);
@@ -151,7 +162,9 @@ export function buildBudget(p: Profile, now: string = monthKey()): Budget {
     status: goalsTarget <= 0.5 ? "empty" : goalsSaved >= goalsTarget ? "done" : notEnough ? "behind" : "ok",
     note:
       goalsTarget > 0.5
-        ? `${p.wishes.filter((w) => w.cost > 0).length} цел. на ${rub(goalsTarget)}, взнос ${rub(money(goalsMonthPlan))}`
+        ? goalsMonthPlan > 0.5
+          ? `${p.wishes.filter((w) => w.cost > 0).length} цел. на ${rub(goalsTarget)}, взнос ${rub(money(goalsMonthPlan))}`
+          : `${p.wishes.filter((w) => w.cost > 0).length} цел. на ${rub(goalsTarget)}. Пока взноса нет — свободных денег не остаётся`
         : "Добавьте желание — посчитаем срок",
   };
 

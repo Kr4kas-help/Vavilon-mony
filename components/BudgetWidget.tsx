@@ -43,42 +43,47 @@ function TrackIcon({ kind }: { kind: Track["kind"] }) {
   );
 }
 
-function TrackBar({ t }: { t: Track }) {
+function TrackBar({ t, idle }: { t: Track; idle: boolean }) {
   const left = monthsLeft(t);
   const state = t.status === "behind" ? " (идёт с отставанием: отметка зарплаты меньше плана)" : "";
+  // Пустое направление не показывает проценты: 0% или 100% без данных только путают.
+  const empty = idle || t.target <= 0.5;
   return (
-    <li className="btr">
+    <li className={"btr" + (empty ? " btr-idle" : "")}>
       <div className="btr-head">
         <span className="btr-ico" aria-hidden>
           <TrackIcon kind={t.kind} />
         </span>
         <span className="btr-title">{t.title}</span>
-        {/* Два числа: слева доля из настроек, справа — выполнение цели. */}
-        <span className="btr-share" title="Доля из настроек">{t.share}% на направление</span>
-        <span className="btr-pct">{t.pct}%</span>
+        {!empty && <span className="btr-share" title="Доля из настроек">{t.share}% на направление</span>}
+        {!empty && <span className="btr-pct">{t.pct}%</span>}
       </div>
 
-      <div
-        className="btr-trk"
-        role="progressbar"
-        aria-label={t.title}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={t.pct}
-        aria-valuetext={`${t.pct}%, накоплено ${rub(t.current)} из ${rub(t.target)}${state}`}
-      >
-        <i style={{ width: t.pct + "%" }} data-kind={t.kind} />
-      </div>
+      {!empty && (
+        <div
+          className="btr-trk"
+          role="progressbar"
+          aria-label={t.title}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={t.pct}
+          aria-valuetext={`${t.pct}%, накоплено ${rub(t.current)} из ${rub(t.target)}${state}`}
+        >
+          <i style={{ width: t.pct + "%" }} data-kind={t.kind} />
+        </div>
+      )}
 
-      <div className="btr-nums">
-        <span>
-          <b>{rub(t.current)}</b> из {t.target > 0 ? rub(t.target) : "—"}
-        </span>
-        <span className="btr-month">
-          {t.monthly > 0 ? `+${rub(t.monthly)} в месяц` : "нет взноса"}
-          {left ? ` · ${left}` : ""}
-        </span>
-      </div>
+      {!empty && (
+        <div className="btr-nums">
+          <span>
+            <b>{rub(t.current)}</b> из {t.target > 0 ? rub(t.target) : "—"}
+          </span>
+          <span className="btr-month">
+            {t.monthly > 0 ? `+${rub(t.monthly)} в месяц` : "нет взноса"}
+            {left ? ` · ${left}` : ""}
+          </span>
+        </div>
+      )}
 
       <p className="btr-note">{t.note}</p>
       {t.kind === "debts" && t.extra > 0 && (
@@ -164,11 +169,23 @@ export default function BudgetWidget() {
         </p>
       )}
 
-      {b.tip && <p className="budget-tip">{b.tip}</p>}
+      {b.tip && (
+        <p className={"budget-tip" + (!b.ok ? " budget-tip-warn" : "")}>
+          {b.tip}
+          {!b.ok && b.free <= 0 && b.income > 0 && (
+            <>
+              {" "}
+              <Link href="/settings" className="budget-tip-link">
+                Пересмотреть обязательные расходы
+              </Link>
+            </>
+          )}
+        </p>
+      )}
 
       <ul className="btrs">
         {b.tracks.map((t) => (
-          <TrackBar key={t.kind} t={t} />
+          <TrackBar key={t.kind} t={t} idle={!b.ok || b.free <= 0} />
         ))}
       </ul>
 
