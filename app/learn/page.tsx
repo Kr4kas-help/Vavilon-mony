@@ -3,12 +3,22 @@
 import Link from "next/link";
 import { useState } from "react";
 import LessonArt from "@/components/LessonArt";
+import { useProfile } from "@/lib/store";
 import { sections } from "@/lib/lessons/sections";
 import type { Lesson, Section } from "@/lib/lessons/types";
 
 function LessonView({ section, lesson, index, onBack }: { section: Section; lesson: Lesson; index: number; onBack: () => void }) {
+  const { profile: p, update } = useProfile();
   const [choice, setChoice] = useState<number | null>(null);
   const correct = choice === lesson.answer;
+
+  // Верный ответ засчитываем один раз и сохраняем в профиль: прогресс не сбросится.
+  const pick = (i: number) => {
+    setChoice(i);
+    if (i !== lesson.answer) return;
+    if ((p.lessonsDone ?? []).some((x) => x.id === lesson.id)) return;
+    update({ lessonsDone: [...(p.lessonsDone ?? []), { id: lesson.id, at: Date.now() }] });
+  };
 
   return (
     <div className="space-y-6">
@@ -73,7 +83,7 @@ function LessonView({ section, lesson, index, onBack }: { section: Section; less
                 className="choice w-full text-left"
                 data-on={choice === i}
                 aria-pressed={choice === i}
-                onClick={() => setChoice(i)}
+                onClick={() => pick(i)}
               >
                 <span
                   aria-hidden
@@ -108,7 +118,9 @@ function LessonView({ section, lesson, index, onBack }: { section: Section; less
 }
 
 export default function LearnPage() {
+  const { profile: p } = useProfile();
   const [active, setActive] = useState<{ section: Section; lesson: Lesson; index: number } | null>(null);
+  const doneIds = new Set((p.lessonsDone ?? []).map((x) => x.id));
 
   if (active) {
     return (
@@ -122,6 +134,7 @@ export default function LearnPage() {
   }
 
   const ready = sections.filter((s) => s.lessons.length > 0).reduce((n, s) => n + s.lessons.length, 0);
+  const doneCount = sections.reduce((n, s) => n + s.lessons.filter((l) => doneIds.has(l.id)).length, 0);
 
   return (
     <div className="space-y-6">
@@ -129,6 +142,7 @@ export default function LearnPage() {
         <h1>Обучение</h1>
         <p className="prose-line mt-2 text-ink/75">
           {ready} уроков в открытых разделах: правила, мудрость Вавилона, практика и изменение мышления.
+          {doneCount > 0 && <> Пройдено: {doneCount}.</>}
         </p>
       </div>
 
@@ -156,7 +170,8 @@ export default function LearnPage() {
                     <span className="block w-full px-1 pb-1">
                       <span className="block font-medium leading-snug">{l.title}</span>
                       <span className="mt-1 block text-ink/60" style={{ fontSize: "var(--fs-small)" }}>
-                        Урок {li + 1} · {l.minutes} мин · открыть →
+                        Урок {li + 1} · {l.minutes} мин
+                        {doneIds.has(l.id) ? " · пройден ✓" : " · открыть →"}
                       </span>
                     </span>
                   </button>

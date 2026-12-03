@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useProfile } from "@/lib/store";
-import LessonArt from "./LessonArt";
-import BudgetWidget from "./BudgetWidget";
+import PracticeCard from "./PracticeCard";
+import LessonsProgress from "./LessonsProgress";
 import { buildPlan } from "@/lib/plan";
+import { allLessons } from "@/lib/lessons/data";
 import { rub, totalIncome } from "@/lib/types";
 import { quoteOfDay } from "@/lib/wisdom";
 import { IMG } from "@/lib/dash-img";
-import { goldenLessons } from "@/lib/lessons/data";
 
 const STEPS = ["Понять ситуацию", "Навести порядок", "Закрыть долги", "Создать запас", "Начать копить"];
-const LESSONS_TOTAL = 7;
+// Уроков в курсе теперь столько, сколько их в данных: 10 золотых правил и 7 про мышление.
+const LESSONS_TOTAL = allLessons.length;
 
 // Пока у пользователя нет своих данных, показываем значения из макета.
 const DEMO = { lessons: 3, debtPct: 60, owed: 24000, budget: 35000, mandatory: 28000, savePct: 10 };
@@ -97,16 +98,15 @@ export default function Dashboard() {
   const { profile: p, ready } = useProfile();
   const plan = useMemo(() => buildPlan(p), [p]);
   const quote = quoteOfDay();
-  // Урок недели берём из данных, чтобы на карточке была его собственная картинка.
-  const weekLesson = goldenLessons[1] ?? goldenLessons[0];
   if (!ready) return null;
 
   const started = p.ageGroup !== null;
+  const lessonsDone = (p.lessonsDone ?? []).length;
   const owed = p.debts.reduce((s, d) => s + Math.max(0, d.balance), 0);
   const income = totalIncome(p);
   const hasData = started && (owed > 0 || income > 0);
 
-  const done = started ? Math.min(LESSONS_TOTAL, p.step) : DEMO.lessons;
+  const done = started ? Math.min(LESSONS_TOTAL, lessonsDone) : 0;
   const pct = Math.round((done / LESSONS_TOTAL) * 100);
   const stage = !started ? 1 : p.step < 5 ? Math.min(4, Math.max(0, Math.floor(p.step / 2))) : plan.ok ? (owed > 0 ? 2 : p.mandatory > 0 ? 3 : 4) : 1;
 
@@ -119,7 +119,6 @@ export default function Dashboard() {
   return (
     <div className="dash">
       <div className="dash-art" style={{ backgroundImage: `url(${IMG.hero})` }} aria-hidden />
-      {/* Ползунки направлений, отметка зарплаты и план бюджета — сразу под шагами, как просил заказчик. */}
 
 
       <section className="hero">
@@ -167,43 +166,9 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <BudgetWidget />
-
-      <div className="row2">
-        <Link href="/learn" className="card lesson">
-          <div className="lesson-img" aria-hidden>
-            <LessonArt lesson={weekLesson} variant="fill" />
-          </div>
-          <div className="lesson-body">
-            <span className="tag">Урок недели</span>
-            <h2>{weekLesson.title}</h2>
-            <p>
-              {weekLesson.rule}
-            </p>
-            <span className="dur">
-              <svg width="18" height="18" viewBox="0 0 24 24" {...ico}><circle cx="12" cy="12" r="9.2" /><path d="M12 6.8V12l3.2 2.2" /></svg>
-              {weekLesson.minutes} минут
-            </span>
-          </div>
-          <Arrow className="round-go go-abs" />
-        </Link>
-
-        <Link href="/review" className="card task">
-          <svg className="task-ico" width="46" height="52" viewBox="0 0 46 52" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <rect x="4" y="8" width="38" height="40" rx="5" />
-            <path d="M14 3v9M32 3v9M13 24h20M13 32h20M13 40h12" />
-          </svg>
-          <h3>Практическое задание</h3>
-          <p>
-            Запиши расходы
-            <br />
-            за сегодня
-          </p>
-          <span className="ghost-btn">
-            Перейти
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </span>
-        </Link>
+      <div className="row2 row-main">
+        <PracticeCard />
+        <LessonsProgress />
       </div>
 
       <div className="row3">

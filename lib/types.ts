@@ -11,6 +11,8 @@ export type Debt = { id: string; kind: DebtKind; name: string; balance: number; 
 export type Wish = { id: string; name: string; cost: number; months: number | null };
 // Отметка «пришла зарплата»: месяц в формате 2026-11 и фактическая сумма.
 export type SalaryMark = { id: string; month: string; amount: number; at: number };
+// Пройденный урок: id из lib/lessons/data.ts и когда закончили.
+export type LessonDone = { id: string; at: number };
 export type Allocation = { mandatory: number; debt: number; reserve: number; wishes: number; growth: number };
 export type Profile = {
   ageGroup: AgeGroup | null; family: Family | null; source: Source | null; incomeType: IncomeType | null;
@@ -20,11 +22,13 @@ export type Profile = {
   salaryMarks: SalaryMark[];
   // Сумма долгов на старте: нужна, чтобы ползунок показывал, сколько уже погашено.
   debtStart: number;
+  // Пройденные уроки: сохраняются, чтобы прогресс не сбрасывался между заходами.
+  lessonsDone: LessonDone[];
 };
 export const emptyProfile: Profile = {
   ageGroup: null, family: null, source: null, incomeType: null, problems: [], goals: [], income: 0, partnerIncome: 0,
   mandatory: 0, allocation: { mandatory: 50, debt: 35, reserve: 10, wishes: 5, growth: 0 }, debts: [], wishes: [], expenses: [],
-  reviewDone: false, largeText: false, step: 0, salaryMarks: [], debtStart: 0,
+  reviewDone: false, largeText: false, step: 0, salaryMarks: [], debtStart: 0, lessonsDone: [],
 };
 export const uid = () => Math.random().toString(36).slice(2, 10);
 export const totalIncome = (p: Profile) => p.income + (p.partnerIncome || 0);
