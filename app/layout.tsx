@@ -34,6 +34,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru" className={`${serif.variable} ${sans.variable}`}>
+      <head>
+        {/* Фон экрана загрузки начинаем грузить сразу: иначе первый кадр будет пустым. */}
+        <link rel="preload" as="image" href="/splash-bg.jpg" fetchPriority="high" />
+      </head>
       <body>
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
         <Providers>{children}</Providers>
