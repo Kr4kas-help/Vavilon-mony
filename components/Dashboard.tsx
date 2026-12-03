@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useProfile } from "@/lib/store";
+import LessonArt from "./LessonArt";
 import { buildPlan } from "@/lib/plan";
 import { rub, totalIncome } from "@/lib/types";
 import { quoteOfDay } from "@/lib/wisdom";
 import { IMG } from "@/lib/dash-img";
+import { goldenLessons } from "@/lib/lessons/data";
 
 const STEPS = ["Понять ситуацию", "Навести порядок", "Закрыть долги", "Создать запас", "Начать копить"];
 const LESSONS_TOTAL = 7;
@@ -94,6 +96,8 @@ export default function Dashboard() {
   const { profile: p, ready } = useProfile();
   const plan = useMemo(() => buildPlan(p), [p]);
   const quote = quoteOfDay();
+  // Урок недели берём из данных, чтобы на карточке была его собственная картинка.
+  const weekLesson = goldenLessons[1] ?? goldenLessons[0];
   if (!ready) return null;
 
   const started = p.ageGroup !== null;
@@ -162,17 +166,18 @@ export default function Dashboard() {
 
       <div className="row2">
         <Link href="/learn" className="card lesson">
-          <div className="lesson-img" style={{ backgroundImage: `url(${IMG.lesson})` }} aria-hidden />
+          <div className="lesson-img" aria-hidden>
+            <LessonArt lesson={weekLesson} variant="fill" />
+          </div>
           <div className="lesson-body">
             <span className="tag">Урок недели</span>
-            <h2>Контролируй свои расходы</h2>
+            <h2>{weekLesson.title}</h2>
             <p>
-              Узнай, как отличать нужды от желаний
-              <br />и тратить осознанно.
+              {weekLesson.rule}
             </p>
             <span className="dur">
               <svg width="18" height="18" viewBox="0 0 24 24" {...ico}><circle cx="12" cy="12" r="9.2" /><path d="M12 6.8V12l3.2 2.2" /></svg>
-              15 минут
+              {weekLesson.minutes} минут
             </span>
           </div>
           <Arrow className="round-go go-abs" />

@@ -39,21 +39,39 @@ function Fallback({ lesson, alt }: { lesson: Lesson; alt: string }) {
 
 type Props = {
   lesson: Lesson;
-  variant?: "hero" | "thumb";
+  // hero — баннер урока на всю ширину, thumb — превью в каталоге,
+  // fill — картинка без своей рамки, растягивается по родителю (главная).
+  variant?: "hero" | "thumb" | "fill";
   eager?: boolean;
+  // Скругление и обрезка по краям. Выключаем внутри карточки, где
+  // картинка должна примыкать к её границам.
+  rounded?: boolean;
   className?: string;
 };
 
 // Баннер урока или превью в каталоге. Если файла картинки ещё нет,
 // браузер тихо переключится на Fallback — экран не сломается.
-export default function LessonArt({ lesson, variant = "hero", eager = false, className = "" }: Props) {
+//
+// Размер задаётся обёрткой и не пересекается с className: у баннера —
+// вся ширина и пропорция 16:9, у превью — фиксированная высота.
+// Раньше превью получало одновременно w-full и w-28; w-full перебивал
+// ширину, картинка распирала строку, и текст уезжал за край карточки.
+export default function LessonArt({
+  lesson,
+  variant = "hero",
+  eager = false,
+  rounded = true,
+  className = "",
+}: Props) {
   const [broken, setBroken] = useState(false);
   const meta = artMeta(lesson);
   const alt = variant === "thumb" ? lesson.title : meta.alt;
-  const box = variant === "hero" ? "aspect-[16/9] w-full" : "aspect-[16/9] w-full";
+
+  const sizing = variant === "hero" ? "aspect-[16/9] w-full" : variant === "thumb" ? "h-36 w-full shrink-0" : "h-full w-full";
+  const frame = rounded && variant !== "fill" ? "overflow-hidden rounded-xl bg-[rgba(255,226,160,0.06)]" : "bg-[rgba(255,226,160,0.06)]";
 
   return (
-    <div className={"overflow-hidden rounded-xl bg-[rgba(255,226,160,0.06)] " + box + " " + className}>
+    <div className={[frame, sizing, className].filter(Boolean).join(" ")}>
       {broken ? (
         <Fallback lesson={lesson} alt={alt} />
       ) : (
