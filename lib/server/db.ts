@@ -30,6 +30,10 @@ export async function sql(): Promise<Sql> {
         name text,
         created bigint NOT NULL
       )`;
+      // Никнейм Telegram: по нему узнаём человека, даже если он зашёл с другого
+      // устройства или раньше заводил аккаунт по логину и паролю.
+      await s`ALTER TABLE users ADD COLUMN IF NOT EXISTS username text`;
+      await s`CREATE INDEX IF NOT EXISTS users_username_idx ON users (lower(username))`;
       await s`CREATE TABLE IF NOT EXISTS profiles (
         user_id text PRIMARY KEY,
         data jsonb NOT NULL,
