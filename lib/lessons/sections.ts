@@ -1,4 +1,5 @@
 import { goldenLessons, mindsetLessons } from "./data";
+import { financeLessons } from "./finance";
 import type { Section } from "./types";
 
 // Порядок разделов на экране обучения.
@@ -12,7 +13,12 @@ export const sections: Section[] = [
     // Раздел открывается лентой видео, а не уроками: рисуется отдельно.
     videos: true,
   },
-  { id: "fg", title: "Финансовая грамотность", subtitle: "10 практичных уроков", lessons: [] },
+  {
+    id: "fg",
+    title: "Финансовая грамотность",
+    subtitle: "10 уроков с нуля: учёт, долги, резерв, крупные траты, план",
+    lessons: financeLessons,
+  },
   { id: "wd", title: "Мудрость богатого человека", subtitle: "7 уроков о мышлении и привычках", lessons: [] },
   { id: "pr", title: "Практические испытания", subtitle: "7 заданий для закрепления", lessons: [] },
   { id: "ms", title: "Изменение мышления", subtitle: "7 современных уроков о вредных финансовых привычках", lessons: mindsetLessons },
