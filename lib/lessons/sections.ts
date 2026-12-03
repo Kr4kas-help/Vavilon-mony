@@ -1,0 +1,27 @@
+import { goldenLessons, mindsetLessons } from "./data";
+import type { Section } from "./types";
+
+// Порядок разделов на экране обучения.
+export const sections: Section[] = [
+  { id: "gp", title: "Золотые правила", subtitle: "10 уроков по принципам богатства", lessons: goldenLessons },
+  {
+    id: "ps",
+    title: "Психология денег",
+    subtitle: "10 видео — материалы будут добавлены отдельно",
+    lessons: [],
+    pending: "Раздел готовится: уроки откроются отдельным обновлением.",
+  },
+  { id: "fg", title: "Финансовая грамотность", subtitle: "10 практичных уроков", lessons: [] },
+  { id: "wd", title: "Мудрость богатого человека", subtitle: "7 уроков о мышлении и привычках", lessons: [] },
+  { id: "pr", title: "Практические испытания", subtitle: "7 заданий для закрепления", lessons: [] },
+  { id: "ms", title: "Изменение мышления", subtitle: "7 современных уроков о вредных финансовых привычках", lessons: mindsetLessons },
+];
+
+export const lessonCount = sections.reduce((n, s) => n + s.lessons.length, 0);
+
+export function findLesson(sectionId: string, lessonId: string) {
+  const section = sections.find((s) => s.id === sectionId);
+  if (!section) return null;
+  const index = section.lessons.findIndex((l) => l.id === lessonId);
+  return index === -1 ? null : { section, lesson: section.lessons[index], index };
+}
