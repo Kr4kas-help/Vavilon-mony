@@ -3,11 +3,14 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useProfile } from '@/lib/store';
-import { analyzeWishes, buildPlan, months } from '@/lib/plan';
+import { analyzeWishes, buildPlan, months, planPercents } from '@/lib/plan';
 import WishReview from './WishReview';
 import { ModelCard } from './ModelCards';
 import { rub, totalIncome } from '@/lib/types';
 import { quoteOfDay } from '@/lib/wisdom';
+import { ALLOC_LABEL, activeAllocKeys, type AllocKey } from '@/lib/allocation';
+
+type ShareKey = 'debt' | 'reserve' | 'wishes' | 'growth';
 
 const COLORS: Record<string, string> = {
   mandatory: '#8A978F',
@@ -26,6 +29,13 @@ export default function PlanView() {
   const verdicts = useMemo(() => analyzeWishes(p), [p]);
 
   if (!ready) return null;
+
+  // Проценты долей — из того же модуля, что и настройки: значения обязаны совпадать.
+  const pct = planPercents(p);
+  const pctOf = (k: AllocKey) => pct[k];
+  // Статьи, которые берутся из долей настроек: у них показываем процент от свободных денег.
+  const SHARE_KEYS: string[] = ['debtExtra', 'reserve', 'wishes', 'growth'];
+  const sharePct = (k: string) => Math.round(pct[(k === 'debtExtra' ? 'debt' : k) as ShareKey] ?? 0);
 
   if (!plan.ok) {
     return (
@@ -56,8 +66,20 @@ export default function PlanView() {
       <section>
         <h1>Ваш план на месяц</h1>
         <p className='prose-line mt-3'>
-          Свободно после обязательных расходов и платежей: <strong>{rub(plan.free)}</strong>. Вот как лучше
-          распределить доход {rub(totalIncome(p))}.
+          Свободно после обязательных расходов и платежей: <strong>{rub(plan.free)}</strong>. Эти{' '}
+          {rub(plan.free)} распределяются по долям из настроек, а весь доход{' '}
+          {rub(totalIncome(p))} идёт на жизнь и график по долгам.
+        </p>
+        <ul className='share-chips' aria-label='Доли из настроек'>
+          {activeAllocKeys(p).map((k) => (
+            <li key={k} className='share-chip'>
+              <span className='share-chip-t'>{ALLOC_LABEL[k]}</span>
+              <span className='share-chip-p'>{Math.round(pctOf(k))}%</span>
+            </li>
+          ))}
+        </ul>
+        <p className='mt-2 text-ink/70' style={{ fontSize: 'var(--fs-small)' }}>
+          Проценты те же, что в настройках. <Link href='/settings' className='underline'>Изменить доли</Link>
         </p>
         <div
           className='mt-5 flex h-5 w-full overflow-hidden rounded-full'
@@ -83,7 +105,8 @@ export default function PlanView() {
               <li key={s.key} className='card flex items-start gap-3 p-4'>
                 <span aria-hidden className='mt-2 h-3 w-3 shrink-0 rounded-full' style={{ background: COLORS[s.key] }} />
                 <span>
-                  <strong>{s.label}:</strong> {rub(s.rub)} в месяц, это {s.pct.toFixed(0)}% дохода
+                  <strong>{s.label}:</strong> {rub(s.rub)} в месяц
+                  {SHARE_KEYS.includes(s.key) && <> · {sharePct(s.key as ShareKey)}% свободных</>}
                 </span>
               </li>
             ))}
