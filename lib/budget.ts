@@ -1,7 +1,8 @@
 // Прогресс по трём направлениям для главного экрана: долги, подушка, цели.
 // Суммы берутся из того же buildPlan, что и раздел «Мои финансы», чтобы цифры не расходились.
 
-import { buildPlan, months, type Plan } from "./plan";
+import { buildPlan, months, planPercents, type Plan } from "./plan";
+import { ALLOC_LABEL } from "./allocation";
 import { rub, totalIncome, uid, type Profile, type SalaryMark } from "./types";
 
 export type TrackKind = "debts" | "reserve" | "goals";
@@ -128,7 +129,7 @@ export function buildBudget(p: Profile): Budget {
     monthly: money(debtMonthPlan),
     extra: money(debtExtraPlan),
     pct: debtStart > 0 ? clampPct(pct(debtPaid, debtStart)) : 100,
-    share: pct(debtMonthPlan, income),
+    share: planPercents(p).debt,
     status: owed <= 0.5 ? "done" : notEnough ? "behind" : "ok",
     note: owed > 0
       ? `Осталось ${rub(owed)}: по графику ${rub(minPay)}` + (debtExtraPlan > 0.5 ? ` и досрочно ${rub(money(debtExtraPlan))}` : "")
@@ -144,7 +145,7 @@ export function buildBudget(p: Profile): Budget {
     monthly: money(reserveMonthPlan),
     extra: 0,
     pct: clampPct(pct(reserveSaved, reserveTarget)),
-    share: pct(reserveMonthPlan, income),
+    share: planPercents(p).reserve,
     status: reserveSaved >= reserveTarget ? "done" : reserveMonthPlan <= 0.5 ? "empty" : notEnough ? "behind" : "ok",
     note:
       reserveSaved >= reserveTarget
@@ -161,7 +162,7 @@ export function buildBudget(p: Profile): Budget {
     monthly: money(goalsMonthPlan),
     extra: 0,
     pct: clampPct(pct(goalsSaved, goalsTarget)),
-    share: pct(goalsMonthPlan, income),
+    share: planPercents(p).wishes,
     status: goalsTarget <= 0.5 ? "empty" : goalsSaved >= goalsTarget ? "done" : notEnough ? "behind" : "ok",
     note:
       goalsTarget > 0.5
@@ -178,10 +179,10 @@ export function buildBudget(p: Profile): Budget {
   };
   push("mandatory", "Жильё, еда, транспорт", p.mandatory, true);
   push("debtMin", "Платежи по долгам по графику", minPay, true);
-  push("debtExtra", "Досрочное погашение долгов", debtExtraPlan);
-  push("reserve", "Подушка безопасности", reserveMonthPlan);
-  push("wishes", "Цели и мечты", goalsMonthPlan);
-  push("growth", "Рост: вклады и инвестиции", row ? row.growth : 0);
+  push("debtExtra", ALLOC_LABEL.debt, debtExtraPlan);
+  push("reserve", ALLOC_LABEL.reserve, reserveMonthPlan);
+  push("wishes", ALLOC_LABEL.wishes, goalsMonthPlan);
+  push("growth", ALLOC_LABEL.growth, row ? row.growth : 0);
 
   const tip = income <= 0
     ? "Укажите доход в разделе «Мои финансы», и ползунки начнут показывать прогресс."

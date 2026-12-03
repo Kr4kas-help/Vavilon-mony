@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { emptyProfile, type Profile } from "./types";
+import { migrateAllocation } from "./allocation";
 import { initData, initTelegram } from "./tg";
 
 const TOKEN = "mw:token";
@@ -41,7 +42,10 @@ function normalize(raw: unknown): Profile {
   const saved: Record<string, unknown> = raw && typeof raw === "object" ? { ...(raw as Record<string, unknown>) } : {};
   if (!Array.isArray(saved.problems)) saved.problems = saved.problem ? [saved.problem] : [];
   delete saved.problem;
-  return { ...emptyProfile, ...(saved as Partial<Profile>) };
+  const p = { ...emptyProfile, ...(saved as Partial<Profile>) };
+  // Доли бюджета: старые веса 50/35/10/5 переводим в проценты от свободных денег.
+  p.allocation = migrateAllocation(p.allocation);
+  return p;
 }
 
 const hasData = (p: Profile) => p.ageGroup !== null || p.income > 0 || p.step > 0;

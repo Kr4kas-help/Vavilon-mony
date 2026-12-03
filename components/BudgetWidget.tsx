@@ -52,6 +52,8 @@ function TrackBar({ t }: { t: Track }) {
           <TrackIcon kind={t.kind} />
         </span>
         <span className="btr-title">{t.title}</span>
+        {/* Два числа: слева доля из настроек, справа — выполнение цели. */}
+        <span className="btr-share" title="Доля из настроек">{t.share}% на направление</span>
         <span className="btr-pct">{t.pct}%</span>
       </div>
 

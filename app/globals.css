@@ -425,6 +425,7 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
 .btr-ico { display: grid; place-items: center; color: var(--gold); flex: none; }
 .btr-ico svg { width: 1.15rem; height: 1.15rem; }
 .btr-title { font-size: 0.98rem; color: #FFF6E4; flex: 1; min-width: 0; }
+.btr-head { flex-wrap: wrap; }
 .btr-pct { font-size: 1.05rem; color: #EDBC70; font-variant-numeric: tabular-nums; }
 
 .btr-trk {
@@ -588,3 +589,107 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
   .dash { height: auto; padding-bottom: calc(24*var(--u)); }
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Настройки: доли бюджета с живым пересчётом в рублях.                 */
+/* ------------------------------------------------------------------ */
+.share-base {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 164, 65, 0.2);
+  background: rgba(255, 226, 160, 0.045);
+}
+.share-base > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.share-base dt { color: rgba(241, 230, 204, 0.7); font-size: 0.9rem; }
+.share-base dd { margin: 0; color: #FFF6E4; font-variant-numeric: tabular-nums; }
+.share-base .share-free { margin-top: 0.3rem; padding-top: 0.5rem; border-top: 1px solid rgba(217, 164, 65, 0.22); }
+.share-base .share-free dt { color: #EDBC70; }
+.share-base .share-free dd { color: #FFE0A8; font-size: 1.1rem; }
+
+.share-row { padding: 0.9rem 1rem 1rem; }
+.share-row-off { opacity: 0.55; }
+.share-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.share-lab { font-weight: 500; color: #FFF6E4; }
+.share-pct { color: #EDBC70; font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.share-ctl { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.6rem; }
+.share-range {
+  flex: 1;
+  min-width: 0;
+  height: 2.25rem;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  accent-color: #D9A441;
+}
+.share-range::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #C9904F, #E9B574);
+  opacity: 0.85;
+}
+.share-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: -0.42rem;
+  border-radius: 999px;
+  background: #FFF6E4;
+  border: 2px solid #B9844A;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.share-range::-moz-range-track { height: 0.5rem; border-radius: 999px; background: #C9904F; }
+.share-range::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border-radius: 999px; background: #FFF6E4; border: 2px solid #B9844A; }
+.share-range:disabled { cursor: default; opacity: 0.6; }
+
+.share-num { display: flex; align-items: center; gap: 0.2rem; color: rgba(241, 230, 204, 0.7); flex: none; }
+.share-input {
+  width: 4rem;
+  height: 2.3rem;
+  padding: 0 0.4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.share-rub { margin-top: 0.45rem; font-size: 0.9rem; color: rgba(241, 230, 204, 0.78); }
+.share-rub b { color: #FFF6E4; font-weight: 500; font-variant-numeric: tabular-nums; }
+.share-extra { font-weight: 400; color: #F0C57A; }
+
+.share-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(217, 164, 65, 0.2);
+}
+.share-total span { color: rgba(241, 230, 204, 0.75); }
+.share-total b { font-variant-numeric: tabular-nums; font-weight: 500; }
+.share-total b.ok { color: #9CD3A8; }
+.share-total b.bad { color: #E07A66; }
+
+@media (min-width: 640px) {
+  .share-num .share-input { width: 4.6rem; }
+  .share-rub { font-size: 0.95rem; }
+}
+
+/* Чипы долей в разделе «Мои финансы» — те же проценты, что в настройках. */
+.share-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.share-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 164, 65, 0.28);
+  background: rgba(217, 164, 65, 0.08);
+}
+.share-chip-t { font-size: 0.82rem; color: rgba(241, 230, 204, 0.8); }
+.share-chip-p { font-size: 0.95rem; color: #EDBC70; font-variant-numeric: tabular-nums; }
+.btr-share { font-size: 0.72rem; color: rgba(246, 221, 178, 0.5); white-space: nowrap; }
+@media (max-width: 420px) { .btr-share { display: none; } }
