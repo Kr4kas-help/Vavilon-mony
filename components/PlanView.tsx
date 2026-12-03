@@ -6,7 +6,8 @@ import { useProfile } from '@/lib/store';
 import { analyzeWishes, buildPlan, months, planPercents } from '@/lib/plan';
 import WishReview from './WishReview';
 import { ModelCard } from './ModelCards';
-import { rub, totalIncome } from '@/lib/types';
+import { rub } from '@/lib/types';
+import { monthLabel } from '@/lib/month';
 import { quoteOfDay } from '@/lib/wisdom';
 import { ALLOC_LABEL, activeAllocKeys, type AllocKey } from '@/lib/allocation';
 
@@ -65,10 +66,19 @@ export default function PlanView() {
     <div className='space-y-10'>
       <section>
         <h1>Ваш план на месяц</h1>
+        {plan.basisSource === 'mark' && (
+          <p className='basis-pill mt-3'>
+            Считаем по факту: отмеченная зарплата <strong>{rub(plan.basis)}</strong> за{' '}
+            {plan.markMonth ? monthLabel(plan.markMonth).toLowerCase() : ''}.{' '}
+            <button type='button' className='basis-link' onClick={() => update({ planBasis: 'income' })}>
+              Считать от дохода в анкете
+            </button>
+          </p>
+        )}
         <p className='prose-line mt-3'>
           Свободно после обязательных расходов и платежей: <strong>{rub(plan.free)}</strong>. Эти{' '}
-          {rub(plan.free)} распределяются по долям из настроек, а весь доход{' '}
-          {rub(totalIncome(p))} идёт на жизнь и график по долгам.
+          {rub(plan.free)} распределяются по долям из настроек, а вся сумма{' '}
+          {rub(plan.basis)} идёт на жизнь и график по долгам.
         </p>
         <ul className='share-chips' aria-label='Доли из настроек'>
           {activeAllocKeys(p).map((k) => (

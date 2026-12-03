@@ -866,3 +866,60 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
 }
 /* Полная история практики: суммы в списке трат. */
 .practice-list .practice-sum { font-variant-numeric: tabular-nums; }
+
+/* Выбор базы расчёта: от отметки зарплаты или от дохода в анкете. */
+.basis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 164, 65, 0.22);
+  background: rgba(0, 0, 0, 0.22);
+}
+.basis-btn {
+  flex: 1 1 auto;
+  min-height: 2.2rem;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: rgba(246, 221, 178, 0.7);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.basis-btn[aria-pressed="true"] { background: rgba(217, 164, 65, 0.22); color: #FFE0A8; }
+.basis-sum {
+  padding: 0 0.6rem;
+  color: #FFF6E4;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.basis-note { font-size: 0.8rem; line-height: 1.4; color: rgba(246, 221, 178, 0.6); }
+
+/* Пометка в «Моих финансах», когда считаем по отметке. */
+.basis-pill {
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 164, 65, 0.3);
+  background: rgba(217, 164, 65, 0.1);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: rgba(255, 246, 228, 0.9);
+}
+.basis-pill strong { color: #FFE0A8; font-weight: 500; font-variant-numeric: tabular-nums; }
+.basis-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #EDBC70;
+  font: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
