@@ -51,7 +51,20 @@ function LessonView({ section, lesson, index, onBack }: { section: Section; less
           </ul>
 
           <h2 className="mt-7">Ситуация из жизни</h2>
-          <p className="prose-line mt-2">{lesson.situation}</p>
+          <div className="mt-3 rounded-xl border border-[rgba(217,164,65,0.28)] bg-white/5 p-4">
+            <p className="flex items-center gap-2 font-medium text-[#EDB468]">
+              <span aria-hidden className="inline-block h-2 w-2 rounded-full bg-[#D9A441]" />
+              {lesson.situation.who}
+            </p>
+            <div className="mt-3 space-y-2">
+              {lesson.situation.context.map((p) => (
+                <p key={p} className="prose-line text-ink/85">
+                  {p}
+                </p>
+              ))}
+            </div>
+            <p className="mt-3 font-medium">{lesson.situation.question}</p>
+          </div>
           <div className="mt-4 space-y-3">
             {lesson.options.map((o, i) => (
               <button
