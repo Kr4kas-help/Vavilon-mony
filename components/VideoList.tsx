@@ -61,10 +61,7 @@ export default function VideoList() {
               <span className="video-meta">
                 <span className="video-title">{v.title}</span>
                 <span className="video-about">{v.about}</span>
-                <span className="video-author">
-                  {v.author}
-                  {v.ownCover && <span className="video-tag">обложка Money Wise</span>}
-                </span>
+                <span className="video-author">{v.author}</span>
               </span>
             </button>
           </li>
