@@ -5,6 +5,7 @@ import { buildPlan, months, planPercents, type Plan } from "./plan";
 import { ALLOC_LABEL } from "./allocation";
 import { rub, totalIncome, uid, type Profile, type SalaryMark } from "./types";
 import { monthKey, monthLabel } from "./month";
+import { savedFrom } from "./history";
 
 export type TrackKind = "debts" | "reserve" | "goals";
 
@@ -40,6 +41,8 @@ export type Budget = {
   currentMonth: string;
   // Сколько месяцев зарплата уже отмечена — по нему оцениваем накопления.
   markedMonths: number;
+  // Сколько месяцев учтено по снимкам истории: их цифры уже не меняются.
+  historyMonths: number;
   // Свободно после обязательных расходов и платежей по графику.
   free: number;
   debtExtra: number;
@@ -91,17 +94,16 @@ export function buildBudget(p: Profile, now: string = monthKey()): Budget {
   // Прогресс накоплений оцениваем по отметкам зарплаты: сколько месяцев человек уже отложил по плану.
   // Если отметок нет, считаем один месяц — тот, что заложен планом на текущий.
   const markedMonths = marks.filter((m) => m.month <= currentMonth && m.amount > 0).length;
-  // Пока не было ни одного месяца с взносом, накоплений нет. Раньше здесь
-  // засчитывался «один месяц по умолчанию», и при нулевом взносе показывалось
-  // «0 из 120 000», хотя откладывать было нечего.
-  const reserveSaved = markedMonths > 0
-    ? Math.max(row ? row.reserveTotal : 0, Math.round(reserveMonthPlan * markedMonths))
-    : 0;
-  const goalsSaved = markedMonths > 0
-    ? Math.max(row ? row.wishSaved : 0, Math.round(goalsMonthPlan * markedMonths))
-    : 0;
+  // Накопления — сумма снимков прошлых месяцев плюс текущий план.
+  // Так результат не обнуляется при смене процентов в настройках и не
+  // пересчитывается задним числом: что отложено, то отложено.
+  const reserveHistory = markedMonths > 0 ? savedFrom(p, "savedReserve", currentMonth) : { total: 0, months: 0 };
+  const goalsHistory = markedMonths > 0 ? savedFrom(p, "savedWishes", currentMonth) : { total: 0, months: 0 };
+  const reserveSaved = Math.max(0, Math.round(reserveHistory.total));
+  const goalsSaved = Math.max(0, Math.round(goalsHistory.total));
   // Сколько месяцев реально копили — для честной подписи под целью.
   const savingMonths = markedMonths;
+  const historyMonths = (p.history ?? []).filter((h) => h.month <= currentMonth).length;
 
   const freePlan = Math.max(0, income - obligations);
   const freeFact = Math.max(0, basis - obligations);
@@ -146,7 +148,8 @@ export function buildBudget(p: Profile, now: string = monthKey()): Budget {
         ? `Собрано ${rub(reserveSaved)} — можно перевести взнос в цели`
         : reserveMonthPlan <= 0.5
           ? `Цель ${rub(reserveTarget)} — три месяца жизни. Пока нечего откладывать: свободных денег нет`
-          : `Цель ${rub(reserveTarget)} — три месяца жизни. Копим ${savingMonths > 0 ? savingMonths + " мес." : "с этого месяца"}`,
+          : `Цель ${rub(reserveTarget)} — три месяца жизни. Копим ${savingMonths > 0 ? savingMonths + " мес." : "с этого месяца"}` +
+            (historyMonths > 0 ? `, ${historyMonths} мес. из них уже в истории` : ""),
   };
 
   const goalsTarget = p.wishes.reduce((s, w) => s + Math.max(0, w.cost), 0);
@@ -198,6 +201,7 @@ export function buildBudget(p: Profile, now: string = monthKey()): Budget {
     mark,
     currentMonth,
     markedMonths,
+    historyMonths,
     free: basisSource === "mark" ? freeFact : freePlan,
     debtExtra: money(debtExtraPlan),
     tracks: [debts, reserve, goals],

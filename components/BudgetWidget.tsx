@@ -6,6 +6,7 @@ import { useProfile } from "@/lib/store";
 import { buildBudget, monthKey, monthLabel, monthsLeft, type Track } from "@/lib/budget";
 import { useMonth } from "@/lib/use-month";
 import { rub } from "@/lib/types";
+import { historyRows, makeSnapshot, putSnapshot } from "@/lib/history";
 import { tap } from "@/lib/tg";
 
 const ico = {
@@ -106,6 +107,7 @@ export default function BudgetWidget() {
   const [open, setOpen] = useState(true);
   if (!ready) return null;
 
+  const pastRows = historyRows(p, cur);
   const saved = b.mark && b.mark.month === month ? b.mark : null;
   const value = saved ? saved.amount : "";
   const startEdit = () => {
@@ -118,7 +120,11 @@ export default function BudgetWidget() {
     const n = Math.max(0, Math.round(Number(amount.replace(/[^\d.,]/g, "").replace(",", ".")) || 0));
     if (!n) return;
     const next = [{ id: Math.random().toString(36).slice(2, 10), month, amount: n, at: Date.now() }, ...(p.salaryMarks ?? []).filter((m) => m.month !== month)].slice(0, 24);
-    update({ salaryMarks: next });
+    // Снимок месяца фиксирует то, что человек видит сейчас: дальше эти цифры
+    // не изменятся, даже если он поменяет доли или расходы.
+    const withMark = { ...p, salaryMarks: next };
+    const history = month === b.currentMonth ? putSnapshot(p.history ?? [], makeSnapshot(withMark, month)) : p.history ?? [];
+    update({ salaryMarks: next, history });
     setEdit(false);
     setAmount("");
     tap();
@@ -257,6 +263,30 @@ export default function BudgetWidget() {
                   <span className="salary-chip-s">{rub(m.amount)}</span>
                 </span>
               ))}
+          </div>
+        )}
+
+        {/* Что уже отложено в прошлые месяцы. Эти цифры не меняются. */}
+        {pastRows.length > 0 && (
+          <div className="history">
+            <p className="history-h">Сохранено за прошлые месяцы</p>
+            <ul className="history-list">
+              {pastRows.map((h) => (
+                <li key={h.month} className="history-row">
+                  <span className="history-m">{monthLabel(h.month)}</span>
+                  <span className="history-sums">
+                    <span>
+                      подушка <b>{rub(h.savedReserve)}</b>
+                    </span>
+                    {h.savedWishes > 0 && (
+                      <span>
+                        цели <b>{rub(h.savedWishes)}</b>
+                      </span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
