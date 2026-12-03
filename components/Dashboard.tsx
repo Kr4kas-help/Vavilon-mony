@@ -7,6 +7,7 @@ import BudgetWidget from "./BudgetWidget";
 import PracticeCard from "./PracticeCard";
 import LessonsProgress from "./LessonsProgress";
 import { buildPlan } from "@/lib/plan";
+import { buildStage } from "@/lib/stage";
 import { allLessons } from "@/lib/lessons/data";
 import { rub, totalIncome } from "@/lib/types";
 import { quoteOfDay } from "@/lib/wisdom";
@@ -109,7 +110,23 @@ export default function Dashboard() {
 
   const done = started ? Math.min(LESSONS_TOTAL, lessonsDone) : 0;
   const pct = Math.round((done / LESSONS_TOTAL) * 100);
-  const stage = !started ? 1 : p.step < 5 ? Math.min(4, Math.max(0, Math.floor(p.step / 2))) : plan.ok ? (owed > 0 ? 2 : p.mandatory > 0 ? 3 : 4) : 1;
+
+  // Стадия пути — по фактическим данным, а не по номеру шага анкеты.
+  const reserveRow = plan.ok ? plan.rows[0] : undefined;
+  const reserveTarget = Math.max((p.mandatory > 0 ? p.mandatory : income * 0.5) * 3, 10_000);
+  const stageInfo = buildStage(p, {
+    owed,
+    owedStart: p.debtStart && p.debtStart > 0 ? Math.max(p.debtStart, owed) : owed,
+    income,
+    free: plan.ok ? plan.free : 0,
+    planOk: plan.ok,
+    reserveSaved: reserveRow ? reserveRow.reserveTotal : 0,
+    reserveTarget,
+    wishSaved: reserveRow ? reserveRow.wishSaved : 0,
+    wishTarget: p.wishes.reduce((sum, w) => sum + Math.max(0, w.cost), 0),
+  });
+  const stage = stageInfo.current;
+  const within = stageInfo.within;
 
   const debtOwed = hasData ? owed : DEMO.owed;
   const debtPct = hasData ? (owed > 0 ? Math.min(100, Math.round((p.debts.reduce((s, d) => s + d.monthly, 0) / owed) * 100)) : 100) : DEMO.debtPct;
@@ -130,9 +147,18 @@ export default function Dashboard() {
         <ol className="steps" aria-label="Ваш путь">
           {STEPS.map((t, i) => {
             const state = i < stage ? "done" : i === stage ? "now" : "next";
+            // Кольцо вокруг текущего шага показывает, сколько пройдено внутри этапа.
+            const ring = state === "now" ? stageInfo.within : state === "done" ? 100 : 0;
             return (
-              <li key={t} className="step" data-state={state} data-i={i} aria-current={i === stage ? "step" : undefined}>
-                <span className="step-dot">
+              <li
+                key={t}
+                className="step"
+                data-state={state}
+                data-i={i}
+                aria-current={i === stage ? "step" : undefined}
+                aria-label={`${t}: ${state === "done" ? "пройдено" : state === "now" ? `сейчас, ${within}% этапа` : "впереди"}`}
+              >
+                <span className="step-dot" style={state === "now" ? { ["--ring" as string]: ring } : undefined}>
                   <StepIcon i={i} />
                   {state === "done" && (
                     <b className="step-badge">
@@ -146,10 +172,19 @@ export default function Dashboard() {
                   )}
                 </span>
                 <span className="step-label">{t}</span>
+                {state === "now" && <span className="step-pct">{stageInfo.within}%</span>}
+                {state === "done" && <span className="step-pct step-pct-ok">готово</span>}
               </li>
             );
           })}
         </ol>
+
+        {/* Где человек сейчас — словами, а не только подсветкой шага. */}
+        <p className="stage-now" aria-live="polite">
+          <strong>Сейчас: {STEPS[stage]}</strong>
+          <span className="stage-now-reason"> · {stageInfo.reason}</span>
+          {stageInfo.next && <span className="stage-now-next"> {stageInfo.next}</span>}
+        </p>
 
         <div className="progress">
           <p className="progress-t">
