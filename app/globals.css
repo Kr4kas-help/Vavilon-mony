@@ -1279,3 +1279,89 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
 @media (prefers-reduced-motion: reduce) {
   .tour-ring { transition: none; }
 }
+
+/* Быстрый старт в «Финансах»: три цифры и сразу суть. */
+.starthere {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(217, 164, 65, 0.55);
+}
+.starthere::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(#E8B84F, #C98F2A);
+}
+.starthere-kicker {
+  font-size: 0.74rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(240, 198, 106, 0.75);
+}
+.starthere h1 { margin-top: 0.35rem; font-size: 1.35rem; line-height: 1.2; }
+
+.starthere-fields { display: grid; gap: 0.9rem; margin-top: 1.1rem; }
+@media (min-width: 640px) {
+  .starthere-fields { grid-template-columns: 1fr 1fr; }
+}
+
+.starthere-result {
+  margin-top: 1.1rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(217, 164, 65, 0.08);
+  border: 1px solid rgba(217, 164, 65, 0.22);
+}
+.starthere-result p { margin: 0; }
+.starthere-shares { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+.starthere-shares li { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.starthere-shares span { color: rgba(255, 246, 228, 0.78); font-size: 0.92rem; }
+.starthere-shares strong { white-space: nowrap; color: #FFE0A8; font-weight: 600; }
+.starthere-note { margin-top: 0.55rem !important; font-size: 0.86rem; color: rgba(255, 246, 228, 0.7); }
+
+.starthere-goal { margin-top: 1.05rem; }
+.starthere-goal-t { font-weight: 500; }
+.starthere-goal-row { display: flex; gap: 0.6rem; align-items: flex-end; margin-top: 0.5rem; flex-wrap: wrap; }
+.starthere-goal-row .field { min-width: 9rem; }
+.starthere-goal-row > label { flex: 0 0 auto; }
+.starthere-goal-row > label:first-child { flex: 1 1 11rem; }
+
+.starthere-rule {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(217, 164, 65, 0.18);
+  font-family: var(--font-serif, serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: rgba(255, 246, 228, 0.72);
+}
+
+/* Форма, которую открыли из экскурсии: мягко подсвечиваем, чтобы не потерялась. */
+.starthere-on {
+  animation: starthere-glow 2.2s ease-out 1;
+}
+@keyframes starthere-glow {
+  0% { box-shadow: 0 0 0 0 rgba(240, 178, 95, 0.55); }
+  60% { box-shadow: 0 0 0 10px rgba(240, 178, 95, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(240, 178, 95, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .starthere-on { animation: none; }
+}
+
+/* «Сразу к своим цифрам» на шаге про финансы. */
+.tour-jump {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-hi);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tour-jump:hover { color: #FFE0A8; }

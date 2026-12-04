@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useProfile } from '@/lib/store';
 import { analyzeWishes, buildPlan, months, planPercents } from '@/lib/plan';
 import WishReview from './WishReview';
+import StartHere from './StartHere';
 import { ModelCard } from './ModelCards';
 import { rub } from '@/lib/types';
 import { monthLabel } from '@/lib/month';
@@ -64,6 +65,7 @@ export default function PlanView() {
 
   return (
     <div className='space-y-10'>
+      <StartHere />
       <section>
         <h1>Ваш план на месяц</h1>
         {plan.basisSource === 'mark' && (
