@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { tap } from "@/lib/tg";
 
 // Экскурсия по интерфейсу при первом входе.
@@ -68,6 +69,8 @@ const STEPS: Step[] = [
 ];
 
 const KEY_PREFIX = "mw:tour:v1:";
+// Просьба открыть быстрый старт в «Финансах» после экскурсии.
+const START_KEY = "mw:start:v1";
 const RECT_PAD = 6;
 
 type Box = { top: number; left: number; width: number; height: number };
@@ -80,14 +83,18 @@ function findVisible(target: string): HTMLElement | null {
 }
 
 export default function Tour({ userId }: { userId: string | null }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
+  // Финальный экран: экскурсия закончилась, предлагаем ввести свои цифры.
+  const [final, setFinal] = useState(false);
 
   const step = STEPS[i];
 
   const close = useCallback(() => {
     setOpen(false);
+    setFinal(false);
     if (userId) {
       try {
         localStorage.setItem(KEY_PREFIX + userId, "done");
@@ -113,6 +120,7 @@ export default function Tour({ userId }: { userId: string | null }) {
   useEffect(() => {
     const start = () => {
       setI(0);
+      setFinal(false);
       setOpen(true);
     };
     window.addEventListener("mw:tour:start", start);
@@ -160,6 +168,52 @@ export default function Tour({ userId }: { userId: string | null }) {
 
   if (!open) return null;
 
+  // Финальный экран: подсвечивать нечего, всё по центру.
+  if (final) {
+    return (
+      <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-final-h">
+        <div className="tour-veil tour-veil-full" aria-hidden onClick={close} />
+        <div className="tour-card tour-final">
+          <div className="tour-top">
+            <span className="tour-step">Экскурсия закончена</span>
+            <button type="button" className="tour-x" onClick={close} aria-label="Закрыть">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+          <h2 id="tour-final-h" className="tour-title">
+            Теперь попробуйте на своих деньгах
+          </h2>
+          <p className="tour-text">
+            Введите доход, обязательные расходы и мечту — приложение сразу покажет, сколько у вас свободно, как
+            это делить и когда исполнится задуманное. Это займёт полминуты.
+          </p>
+          <div className="tour-btns">
+            <button type="button" className="tour-skip" onClick={close}>
+              Позже
+            </button>
+            <button
+              type="button"
+              className="tour-next"
+              onClick={() => {
+                tap();
+                // Просим «Финансы» открыть форму быстрого старта.
+                try {
+                  sessionStorage.setItem(START_KEY, "1");
+                } catch {}
+                close();
+                router.push("/plan");
+              }}
+            >
+              Ввести мои цифры
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const last = i === STEPS.length - 1;
   // Карточка встаёт над иконкой, если та внизу экрана, и под ней, если вверху.
   const nearBottom = box ? box.top > window.innerHeight * 0.6 : false;
@@ -204,6 +258,24 @@ export default function Tour({ userId }: { userId: string | null }) {
         </h2>
         <p className="tour-text">{step.text}</p>
 
+        {/* На шаге про финансы можно не досматривать: сразу к своим цифрам. */}
+        {step.target === "finance" && (
+          <button
+            type="button"
+            className="tour-jump"
+            onClick={() => {
+              tap();
+              try {
+                sessionStorage.setItem(START_KEY, "1");
+              } catch {}
+              close();
+              router.push("/plan");
+            }}
+          >
+            Ввести свои цифры сейчас →
+          </button>
+        )}
+
         {/* Точки: видно, сколько ещё осталось. */}
         <div className="tour-dots" aria-hidden>
           {STEPS.map((s, k) => (
@@ -226,11 +298,11 @@ export default function Tour({ userId }: { userId: string | null }) {
               className="tour-next"
               onClick={() => {
                 tap();
-                if (last) close();
+                if (last) setFinal(true);
                 else setI((v) => v + 1);
               }}
             >
-              {last ? "Готово" : "Дальше"}
+              Дальше
             </button>
           </div>
         </div>

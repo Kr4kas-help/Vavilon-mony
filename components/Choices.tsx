@@ -32,12 +32,14 @@ export function NumberField({
   onChange,
   hint,
   suffix = "₽",
+  inputRef,
 }: {
   label: string;
   value: number;
   onChange: (n: number) => void;
   hint?: string;
   suffix?: string;
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   return (
     <label className="block">
@@ -45,6 +47,7 @@ export function NumberField({
       {hint && <span className="mb-2 block text-ink/70" style={{ fontSize: "var(--fs-small)" }}>{hint}</span>}
       <span className="flex items-center gap-2">
         <input
+          ref={inputRef}
           className="field"
           inputMode="numeric"
           value={value ? String(value) : ""}
