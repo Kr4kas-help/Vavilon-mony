@@ -141,7 +141,7 @@ const BOTTOM: Item[] = [
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname() || "/";
-  const { user } = useAuth();
+  const { user, status } = useAuth();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -239,7 +239,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <Tour userId={user?.id ?? null} />
+      {/* В локальном режиме аккаунта нет — экскурсию запоминаем по устройству. */}
+      <Tour userId={user?.id ?? (status === "local" ? "local" : null)} />
 
       <nav className="bottomnav" aria-label="Основная навигация">
         {BOTTOM.map((i) => (
