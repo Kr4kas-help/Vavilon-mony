@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ZigLine } from "./Art";
 import { useAuth } from "@/lib/store";
+import Tour from "./Tour";
 import { tap } from "@/lib/tg";
 
 type IconName = "home" | "path" | "learn" | "practice" | "finance" | "goals" | "rules" | "settings" | "menu" | "close" | "calendar" | "chevron" | "user";
@@ -172,7 +173,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav className="side-nav" aria-label="Разделы">
           {NAV.map((i) => (
-            <Link key={i.href} href={i.href} className="navlink" aria-current={isActive(i.href) ? "page" : undefined} onClick={tap}>
+            <Link key={i.href} href={i.href} className="navlink" data-tour={i.icon} aria-current={isActive(i.href) ? "page" : undefined} onClick={tap}>
               <Icon name={i.icon} />
               <span>{i.label}</span>
             </Link>
@@ -197,7 +198,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <ZigLine className="h-7 w-auto text-[#E9AE61]" />
             <span className="font-serif text-xl text-[#EDB468]">Money Wise</span>
           </Link>
-          <button type="button" aria-label="Открыть меню" className="grid h-11 w-11 place-items-center rounded-xl text-[#EDB468]" onClick={() => setOpen(true)}>
+          <button type="button" aria-label="Открыть меню" data-tour="menu" className="grid h-11 w-11 place-items-center rounded-xl text-[#EDB468]" onClick={() => setOpen(true)}>
             <Icon name="menu" size={24} />
           </button>
         </header>
@@ -209,7 +210,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <span>{month}</span>
               <Icon name="chevron" size={16} />
             </span>
-            <Link href="/settings" className="avatar" aria-label={"Профиль: " + who} title={who}>
+            <Link href="/settings" className="avatar" data-tour="settings" aria-label={"Профиль: " + who} title={who}>
               <Icon name="user" size={30} />
             </Link>
           </div>
@@ -238,9 +239,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
+      <Tour userId={user?.id ?? null} />
+
       <nav className="bottomnav" aria-label="Основная навигация">
         {BOTTOM.map((i) => (
-          <Link key={i.href} href={i.href} className="bnav" aria-current={isActive(i.href) ? "page" : undefined} onClick={tap}>
+          <Link key={i.href} href={i.href} className="bnav" data-tour={i.icon} aria-current={isActive(i.href) ? "page" : undefined} onClick={tap}>
             <Icon name={i.icon} size={24} />
             <span>{i.label}</span>
           </Link>

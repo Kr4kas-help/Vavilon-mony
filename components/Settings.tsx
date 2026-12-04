@@ -80,6 +80,20 @@ export default function Settings() {
         </div>
       </section>
 
+      <section className="card p-5">
+        <h2>Экскурсия по приложению</h2>
+        <p className="prose-line mt-2 text-ink/75">
+          Короткие подсказки по иконкам: что где лежит и зачем нужно.
+        </p>
+        <button
+          type="button"
+          className="btn btn-ghost mt-4"
+          onClick={() => window.dispatchEvent(new Event("mw:tour:start"))}
+        >
+          Пройти экскурсию снова
+        </button>
+      </section>
+
       <section className="card p-5" aria-labelledby="shares-h">
         <h2 id="shares-h">Доли бюджета</h2>
         <p className="prose-line mt-2 text-ink/75">
