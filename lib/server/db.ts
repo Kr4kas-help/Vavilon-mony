@@ -34,6 +34,13 @@ export async function sql(): Promise<Sql> {
       // устройства или раньше заводил аккаунт по логину и паролю.
       await s`ALTER TABLE users ADD COLUMN IF NOT EXISTS username text`;
       await s`CREATE INDEX IF NOT EXISTS users_username_idx ON users (lower(username))`;
+      await s`ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version integer NOT NULL DEFAULT 0`;
+      await s`CREATE TABLE IF NOT EXISTS password_resets (
+        login text PRIMARY KEY,
+        code_hash text NOT NULL,
+        expires bigint NOT NULL,
+        attempts integer NOT NULL DEFAULT 0
+      )`;
       await s`CREATE TABLE IF NOT EXISTS profiles (
         user_id text PRIMARY KEY,
         data jsonb NOT NULL,

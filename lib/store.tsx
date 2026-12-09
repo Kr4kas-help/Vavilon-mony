@@ -57,7 +57,7 @@ function readDraftOwner(): string | null {
   }
 }
 
-export type PublicUser = { id: string; login: string | null; name: string | null; username: string | null; tg: boolean };
+export type PublicUser = { id: string; login: string | null; name: string | null; username: string | null; tg: boolean; hasPassword: boolean };
 export type Status = "loading" | "guest" | "user" | "local";
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -111,6 +111,10 @@ type AuthCtx = {
   saveState: SaveState;
   signIn: (mode: "login" | "register", login: string, password: string) => Promise<string | null>;
   signInTelegram: () => Promise<string | null>;
+  signInTelegramWidget: (data: Record<string, unknown>) => Promise<string | null>;
+  adoptSession: (token: string, user: PublicUser) => Promise<string | null>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
+  deleteAccount: () => Promise<string | null>;
   continueLocal: () => void;
   toAuth: () => void;
   logout: () => void;
@@ -263,6 +267,45 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     return finish(await call("/api/auth/telegram", { body: { initData: idata } }));
   }, [finish]);
 
+  // Вход с сайта кнопкой Telegram (Login Widget): тот же аккаунт, что в мини-приложении.
+  const signInTelegramWidget = useCallback(
+    async (data: Record<string, unknown>) => finish(await call("/api/auth/telegram-login", { body: data })),
+    [finish],
+  );
+
+  // Готовая сессия (например, после кода из бота): просто подхватываем токен.
+  const adoptSession = useCallback(
+    async (token: string, u: PublicUser) =>
+      (await enterUser(token, u)) ? null : "Не удалось загрузить ваши данные. Попробуйте ещё раз.",
+    [enterUser],
+  );
+
+  // Смена пароля. Текущий токен заменяем новым — на этом устройстве выход делать не нужно.
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const r = await call("/api/auth/password", { method: "POST", token: tokenRef.current, body: { currentPassword, newPassword } });
+    if (!r.ok || !r.data.token || !r.data.user) return r.data.error || "Не удалось сменить пароль.";
+    tokenRef.current = r.data.token;
+    writeToken(r.data.token, r.data.user.id);
+    setUser(r.data.user);
+    return null;
+  }, []);
+
+  // Полное удаление аккаунта и данных. Локальный токен выкидываем в любом случае.
+  const deleteAccount = useCallback(async () => {
+    const r = await call("/api/auth/delete", { method: "DELETE", token: tokenRef.current });
+    if (!r.ok) return r.data.error || "Не удалось удалить аккаунт. Попробуйте ещё раз.";
+    localStorage.removeItem(TOKEN);
+    localStorage.removeItem(MODE);
+    localStorage.removeItem(DRAFT);
+    tokenRef.current = null;
+    loadedRef.current = false;
+    setUser(null);
+    setProfile(emptyProfile);
+    setSaveState("idle");
+    setStatus("guest");
+    return null;
+  }, []);
+
   // Выход: данные в памяти очищаются, на сервере остаются.
   const logout = useCallback(() => {
     try {
@@ -302,7 +345,20 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ACtx.Provider
-      value={{ status, user, saveState, signIn, signInTelegram, continueLocal: loadLocal, toAuth, logout }}
+      value={{
+        status,
+        user,
+        saveState,
+        signIn,
+        signInTelegram,
+        signInTelegramWidget,
+        adoptSession,
+        changePassword,
+        deleteAccount,
+        continueLocal: loadLocal,
+        toAuth,
+        logout,
+      }}
     >
       <PCtx.Provider value={{ profile, update, reset, ready }}>{children}</PCtx.Provider>
     </ACtx.Provider>

@@ -11,6 +11,8 @@ export type User = {
   // Никнейм Telegram (@name) — запасной ключ входа, если ID почему-то не совпал.
   username?: string;
   created: number;
+  // Версия токенов: смена пароля увеличивает её — старые токены перестают работать.
+  tokenVersion?: number;
 };
 
 export function rowToUser(r: Record<string, unknown>): User {
@@ -23,6 +25,7 @@ export function rowToUser(r: Record<string, unknown>): User {
     name: r.name ? String(r.name) : undefined,
     username: r.username ? String(r.username) : undefined,
     created: Number(r.created),
+    tokenVersion: r.token_version === undefined || r.token_version === null ? 0 : Number(r.token_version),
   };
 }
 
@@ -40,13 +43,15 @@ function secret(): string {
 
 const b64 = (b: Buffer) => b.toString('base64url');
 
-export function signToken(uid: string, days = 60): string {
-  const body = b64(Buffer.from(JSON.stringify({ u: uid, e: Date.now() + days * 86400000 })));
+// Токен подписан HMAC: подделать нельзя, но украсть можно — поэтому в теле
+// живёт version пароля. Сменили пароль — все выданные ранее токены недействительны.
+export function signToken(uid: string, days = 60, tv = 0): string {
+  const body = b64(Buffer.from(JSON.stringify({ u: uid, e: Date.now() + days * 86400000, tv })));
   const sig = b64(crypto.createHmac('sha256', secret()).update(body).digest());
   return body + '.' + sig;
 }
 
-export function readToken(token: string | null): string | null {
+export function readToken(token: string | null): { id: string; tv: number } | null {
   if (!token) return null;
   const [body, sig] = token.split('.');
   if (!body || !sig) return null;
@@ -56,7 +61,7 @@ export function readToken(token: string | null): string | null {
   try {
     const d = JSON.parse(Buffer.from(body, 'base64url').toString());
     if (typeof d.u !== 'string' || typeof d.e !== 'number' || d.e < Date.now()) return null;
-    return d.u;
+    return { id: d.u, tv: typeof d.tv === 'number' && Number.isFinite(d.tv) ? Math.max(0, Math.floor(d.tv)) : 0 };
   } catch {
     return null;
   }
@@ -132,13 +137,23 @@ export async function userFromTelegram(tg: TgIdentity): Promise<User> {
 
 export async function userFromRequest(req: Request): Promise<User | null> {
   const h = req.headers.get('authorization') || '';
-  const uid = readToken(h.startsWith('Bearer ') ? h.slice(7) : null);
-  if (!uid) return null;
-  return userById(uid);
+  const tok = readToken(h.startsWith('Bearer ') ? h.slice(7) : null);
+  if (!tok) return null;
+  const user = await userById(tok.id);
+  // Токен, выданный до смены пароля, не принимаем.
+  if (!user || (user.tokenVersion ?? 0) !== tok.tv) return null;
+  return user;
 }
 
 export function publicUser(u: User) {
-  return { id: u.id, login: u.login, name: u.name ?? null, username: u.username ?? null, tg: !!u.tg };
+  return {
+    id: u.id,
+    login: u.login,
+    name: u.name ?? null,
+    username: u.username ?? null,
+    tg: !!u.tg,
+    hasPassword: !!u.hash,
+  };
 }
 
 // Проверка подписи данных Telegram Mini App (https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app)
@@ -185,4 +200,48 @@ export async function limited(key: string, max: number, seconds: number): Promis
       expires = CASE WHEN rate_limits.expires < ${now}::bigint THEN ${until}::bigint ELSE rate_limits.expires END
     RETURNING n`) as Record<string, unknown>[];
   return Number(rows[0]?.n ?? 0) > max;
+}
+
+// Код восстановления пароля: 6 цифр, хранится только в виде хэша, живёт 10 минут.
+export function resetCode(): string {
+  return String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+}
+
+export function hashResetCode(login: string, code: string): string {
+  return crypto.createHmac('sha256', secret()).update('reset:' + login + ':' + code).digest('hex');
+}
+
+export function sameResetHash(a: string, b: string): boolean {
+  const ba = Buffer.from(a, 'hex');
+  const bb = Buffer.from(b, 'hex');
+  return ba.length === bb.length && ba.length > 0 && crypto.timingSafeEqual(ba, bb);
+}
+
+// Вход с сайта через Telegram Login Widget: подпись считается иначе, чем в Mini App
+// (https://core.telegram.org/widgets/login) — ключом служит SHA-256(токена бота).
+export function verifyTelegramWidget(raw: Record<string, unknown>): { id: number; name: string; username: string | null } | null {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return null;
+  const hash = typeof raw.hash === 'string' ? raw.hash : '';
+  if (!hash) return null;
+  const check = Object.keys(raw)
+    .filter((k) => k !== 'hash')
+    .sort()
+    .map((k) => k + '=' + String(raw[k]))
+    .join('\n');
+  const key = crypto.createHash('sha256').update(token).digest();
+  const calc = crypto.createHmac('sha256', key).update(check).digest();
+  const given = Buffer.from(hash, 'hex');
+  if (given.length !== calc.length || !crypto.timingSafeEqual(given, calc)) return null;
+  const now = Date.now() / 1000;
+  const age = now - Number(raw.auth_date || 0);
+  // Код подтверждения живёт сутки; лёгкий запас на рассинхрон часов.
+  if (!Number.isFinite(age) || age >= 86400 || age < -300) return null;
+  const id = Number(raw.id);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  const first = typeof raw.first_name === 'string' ? raw.first_name : '';
+  const last = typeof raw.last_name === 'string' ? raw.last_name : '';
+  const uname = typeof raw.username === 'string' && raw.username ? raw.username.toLowerCase().slice(0, 32) : null;
+  const name = [first, last].filter(Boolean).join(' ').trim() || uname || 'Друг';
+  return { id: Math.floor(id), name: String(name).slice(0, 60), username: uname };
 }

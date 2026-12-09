@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     // Есть ли у человека сохранённый профиль — по этому признаку решаем,
     // показать ему экран знакомства или сразу его данные.
     const rows = (await s`SELECT 1 FROM profiles WHERE user_id = ${user.id} LIMIT 1`) as unknown[];
-    return j({ token: signToken(user.id), user: publicUser(user), hasProfile: rows.length > 0 });
+    return j({ token: signToken(user.id, 60, user.tokenVersion ?? 0), user: publicUser(user), hasProfile: rows.length > 0 });
   } catch (e) {
     return fail(e);
   }

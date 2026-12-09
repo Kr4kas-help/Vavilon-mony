@@ -1492,3 +1492,42 @@ scrollbar-width: thin;
   .side-foot > svg { display: none; }
   .side-foot p { margin-top: calc(8*var(--u)); font-size: calc(13.5*var(--u)); line-height: calc(17.5*var(--u)); width: calc(170*var(--u)); }
 }
+
+/* Вход на сайт: кнопка Telegram и разделитель «или по логину». */
+.tg-login { display: flex; justify-content: center; min-height: 44px; }
+.auth-divider {
+  display: flex; align-items: center; gap: 0.7rem;
+  margin: 0.8rem 0 0;
+  color: rgba(246, 221, 178, 0.55);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+.auth-divider::before,
+.auth-divider::after { content: ""; flex: 1; height: 1px; background: rgba(217, 164, 65, 0.28); }
+
+/* Подсказки под полями и «показать пароль». */
+.hint { display: block; margin-top: 0.32rem; font-size: 0.78rem; line-height: 1.35; color: rgba(246, 221, 178, 0.62); }
+.pwd-wrap { position: relative; display: block; }
+.pwd-wrap .field { padding-right: 2.7rem; width: 100%; }
+.pwd-eye {
+  position: absolute; right: 0.28rem; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center;
+  width: 2.25rem; height: 2.25rem; border-radius: 0.6rem;
+  color: #EDB468; background: transparent; border: none; cursor: pointer;
+}
+.pwd-eye:hover { background: rgba(233, 174, 97, 0.14); }
+.linklike { color: #F0C66A; text-decoration: underline; text-underline-offset: 3px; background: none; border: none; cursor: pointer; padding: 0; }
+.linklike:disabled { opacity: 0.55; cursor: default; }
+.note-ok { color: #9CD3A8; }
+
+/* Опасная зона: удаление аккаунта. */
+.danger { border-color: rgba(224, 122, 102, 0.45); }
+.danger h2 { color: #FFB3A3; }
+.danger-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.65rem 1.1rem; border-radius: 0.75rem; cursor: pointer;
+  border: 1px solid rgba(224, 122, 102, 0.55);
+  color: #FFB3A3; background: transparent; font: inherit;
+}
+.danger-btn:not(:disabled):hover { background: rgba(224, 122, 102, 0.14); }
+.danger-btn:disabled { opacity: 0.4; cursor: default; }
