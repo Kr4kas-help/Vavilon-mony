@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/lib/store";
 import { initData } from "@/lib/tg";
+import { PRIVACY_LABEL, PRIVACY_URL, TERMS_LABEL, TERMS_URL } from "@/lib/legal";
 import { Ziggurat } from "./Art";
 
 // Экран загрузки: полноэкранная картинка как есть — название уже в ней.
@@ -11,6 +12,23 @@ function Splash() {
     <div className="splash" role="img" aria-label="Money Wise. Из долгов — к мечте">
       <h1 className="sr-only">Money Wise</h1>
     </div>
+  );
+}
+
+// Документы на экране входа: человек принимает их, когда входит или регистрируется.
+function Legal() {
+  return (
+    <p className="auth-legal">
+      Входя или регистрируясь, вы принимаете{" "}
+      <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">
+        {TERMS_LABEL.toLowerCase()}
+      </a>{" "}
+      и{" "}
+      <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
+        {PRIVACY_LABEL.toLowerCase()}
+      </a>
+      .
+    </p>
   );
 }
 
@@ -79,7 +97,8 @@ function AuthScreen() {
               Данные будут храниться только на этом устройстве.
             </p>
           </div>
-          <p className="mt-4 text-center text-ink/50" style={{ fontSize: "var(--fs-small)" }}>
+          <Legal />
+          <p className="mt-3 text-center text-ink/50" style={{ fontSize: "var(--fs-small)" }}>
             Расчёты учебные и не являются финансовой консультацией.
           </p>
         </div>
@@ -160,7 +179,8 @@ function AuthScreen() {
             Данные будут храниться только на этом устройстве.
           </p>
         </div>
-        <p className="mt-4 text-center text-ink/50" style={{ fontSize: "var(--fs-small)" }}>
+        <Legal />
+        <p className="mt-3 text-center text-ink/50" style={{ fontSize: "var(--fs-small)" }}>
           Расчёты учебные и не являются финансовой консультацией.
         </p>
       </div>

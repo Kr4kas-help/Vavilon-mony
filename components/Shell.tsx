@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ZigLine } from "./Art";
 import { useAuth } from "@/lib/store";
 import Tour from "./Tour";
+import SiteFoot from "./SiteFoot";
 import { tap } from "@/lib/tg";
 
 type IconName = "home" | "path" | "learn" | "practice" | "finance" | "goals" | "rules" | "settings" | "menu" | "close" | "calendar" | "chevron" | "user";
@@ -133,6 +134,7 @@ const NAV: Item[] = [
 
 const BOTTOM: Item[] = [
   { href: "/", label: "Главная", icon: "home" },
+  { href: "/path", label: "Мой путь", icon: "path" },
   { href: "/learn", label: "Обучение", icon: "learn" },
   { href: "/goals", label: "Цели", icon: "goals" },
   { href: "/plan", label: "Финансы", icon: "finance" },
@@ -240,6 +242,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* В локальном режиме аккаунта нет — экскурсию запоминаем по устройству. */}
+      <SiteFoot />
+
       <Tour userId={user?.id ?? (status === "local" ? "local" : null)} />
 
       <nav className="bottomnav" aria-label="Основная навигация">

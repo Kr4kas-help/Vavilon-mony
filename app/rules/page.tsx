@@ -4,7 +4,9 @@ export default function Page() {
   return (
     <div className="space-y-5">
       <h1>Золотые правила денег</h1>
-      <p className="prose-line text-ink/75">Семь простых правил из вечной книги о Вавилоне, пересказанные своими словами.</p>
+      <p className="prose-line text-ink/75">
+        {rules.length} простых правил из вечной книги о Вавилоне, пересказанные своими словами.
+      </p>
       <ol className="space-y-4">
         {rules.map((r, i) => (
           <li key={r.title} className="card p-5">
