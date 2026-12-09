@@ -185,13 +185,6 @@ export default function Dashboard() {
           })}
         </ol>
 
-        {/* Где человек сейчас — словами, а не только подсветкой шага. */}
-        <p className="stage-now" aria-live="polite">
-          <strong>Сейчас: {STEPS[stage]}</strong>
-          <span className="stage-now-reason"> · {stageInfo.reason}</span>
-          {stageInfo.next && <span className="stage-now-next"> {stageInfo.next}</span>}
-        </p>
-
         <div className="progress">
           <p className="progress-t">
             {done} из {LESSONS_TOTAL} уроков
@@ -207,6 +200,15 @@ export default function Dashboard() {
           </Link>
         </div>
       </section>
+
+      {/* Где человек сейчас — словами, а не только подсветкой шага.
+          Идёт потоком между холстом шагов и бюджетом: переносится на столько строк,
+          сколько нужно, и никогда не наезжает на соседние блоки. */}
+      <p className="stage-now" aria-live="polite">
+        <strong>Сейчас: {STEPS[stage]}</strong>
+        <span className="stage-now-reason"> · {stageInfo.reason}</span>
+        {stageInfo.next && <span className="stage-now-next"> {stageInfo.next}</span>}
+      </p>
 
       <BudgetWidget />
 
