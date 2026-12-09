@@ -9,3 +9,6 @@ export const TERMS_URL =
 
 export const PRIVACY_LABEL = "Политика конфиденциальности";
 export const TERMS_LABEL = "Пользовательское соглашение";
+// Винительный падеж — для формулировки «вы принимаете …» на экране входа.
+export const PRIVACY_ACC = "Политику конфиденциальности";
+export const TERMS_ACC = "Пользовательское соглашение";
