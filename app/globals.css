@@ -1365,3 +1365,107 @@ background: #17100a; border-left: 1px solid var(--line); overflow-y: auto; font-
   text-underline-offset: 3px;
 }
 .tour-jump:hover { color: #FFE0A8; }
+
+/* ------------------------------------------------------------------ */
+/* Адаптивность: одни и те же экраны на телефоне, планшете и на сайте.  */
+/* ------------------------------------------------------------------ */
+
+/* Подвал: документы всегда доступны. */
+.sitefoot {
+  margin-top: 2rem;
+  padding: 1.1rem 0.25rem calc(var(--nav-h) + env(safe-area-inset-bottom) + 1.25rem);
+  border-top: 1px solid rgba(217, 164, 65, 0.16);
+  text-align: center;
+}
+.sitefoot-note {
+  max-width: 46rem;
+  margin: 0 auto;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(246, 221, 178, 0.45);
+}
+.sitefoot-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+}
+.sitefoot-links a { color: #EDBC70; text-decoration: underline; text-underline-offset: 3px; }
+.sitefoot-links a:hover { color: #FFE0A8; }
+.sitefoot-links span { color: rgba(246, 221, 178, 0.35); }
+.sitefoot-more { margin-top: 0.5rem; font-size: 0.76rem; color: rgba(246, 221, 178, 0.35); }
+
+/* Документы на экране входа. */
+.auth-legal {
+  margin-top: 1rem;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  text-align: center;
+  color: rgba(241, 230, 204, 0.55);
+}
+.auth-legal a { color: #EDBC70; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Нижнее меню: теперь шесть разделов, подписи должны помещаться. */
+.bnav { font-size: 0.64rem; gap: 0.1rem; }
+.bnav svg { width: 22px; height: 22px; }
+@media (max-width: 359px) {
+  .bnav { font-size: 0.58rem; }
+  .bnav svg { width: 20px; height: 20px; }
+}
+
+/* Телефон: чуть плотнее отступы, чтобы контент не жался к краям на узких экранах. */
+@media (max-width: 400px) {
+  .app-main { padding-left: 0.8rem; padding-right: 0.8rem; }
+  .card { border-radius: 0.85rem; }
+}
+
+/* Планшет: две колонки для карточек, где они были в одну. */
+@media (min-width: 700px) and (max-width: 1179px) {
+  .learn-grid { grid-template-columns: 1fr 1fr; }
+  .video-list { grid-template-columns: 1fr 1fr; }
+  .btrs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .starthere-fields { grid-template-columns: 1fr 1fr; }
+  .starthere-goal { grid-column: 1 / -1; }
+  .share-row { padding: 1rem 1.15rem 1.15rem; }
+  .app-main { padding-left: 1.75rem; padding-right: 1.75rem; }
+  .app-main > * { max-width: 56rem; margin-left: auto; margin-right: auto; }
+}
+
+/* Большой монитор: контент не растягивается на всю ширину, читать легче. */
+@media (min-width: 1600px) {
+  .app-main > :not(.deskbar):not(.dash) { max-width: 70rem; }
+}
+
+/* Совсем широкий экран: держим боковую панель, но воздух по краям больше. */
+@media (min-width: 1920px) {
+  .app-main { padding-left: calc(80 * var(--u)); }
+  /* На 2560px множитель --u перерос бы макет: шапка и меню упираются в потолок. */
+  .brand-mark { width: calc(70 * var(--u)); max-width: 88px; }
+  .brand-name { font-size: min(calc(33.8 * var(--u)), 42px); }
+  .hero-title { font-size: min(calc(48.2 * var(--u)), 60px); }
+  .hero-h2 { font-size: min(calc(37.3 * var(--u)), 46px); }
+  .hero-sub { font-size: min(calc(25.8 * var(--u)), 32px); }
+  .navlink { font-size: min(calc(17 * var(--u)), 21px); }
+}
+
+/* Подвал на компьютере: отступ снизу без мобильного меню. */
+@media (min-width: 1180px) {
+  .sitefoot { margin-top: calc(40 * var(--u)); padding-bottom: calc(32 * var(--u)); }
+  .app-main > .sitefoot { max-width: 64rem; }
+}
+
+/* Высокие узкие экраны (телефон боком и складные): не теряем меню. */
+@media (max-height: 480px) and (max-width: 1179px) {
+  .mobtop { position: static; }
+  .bottomnav { padding-top: 0.15rem; padding-bottom: calc(0.15rem + env(safe-area-inset-bottom)); }
+  .bnav { min-height: 2.6rem; }
+  .bnav span { display: none; }
+}
+
+/* Горизонтальные таблицы плана на телефоне прокручиваются, а не ломают вёрстку. */
+@media (max-width: 700px) {
+  .app-main table { min-width: 34rem; }
+}

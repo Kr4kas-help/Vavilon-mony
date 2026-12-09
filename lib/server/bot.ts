@@ -1,12 +1,10 @@
 import crypto from 'node:crypto';
+import { PRIVACY_URL, TERMS_URL } from '../legal';
 
 export const APP_URL = (process.env.APP_URL || 'https://vavilon-mony.vercel.app').replace(/\/$/, '');
 
-// Документы бота. Ссылки постоянные, их можно менять без правок кода приложения.
-export const PRIVACY_URL =
-  process.env.PRIVACY_URL || 'https://telegra.ph/Politika-konfidencialnosti-12-06-96';
-export const TERMS_URL =
-  process.env.TERMS_URL || 'https://telegra.ph/Polzovatelskoe-soglashenie-12-06-64';
+// Документы те же, что в боте: один источник ссылок на весь проект.
+export { PRIVACY_URL, TERMS_URL };
 
 export function webhookSecret(): string {
   const s = process.env.SESSION_SECRET || '';
