@@ -1,6 +1,6 @@
 "use client";
 
-// Карточка «Практика» на главной: человек быстро отмечает траты за сегодня и сразу
+// Карточка «Практика» на главной: человек быстро отмечает траты и сразу
 // видит, сколько из них обязательные, а сколько можно было не делать.
 // Полный разбор выписки остаётся отдельным путём — здесь только быстрый ввод.
 
@@ -70,7 +70,7 @@ export default function PracticeCard() {
   return (
     <section className="card practice" aria-labelledby="practice-h">
       <div className="practice-head">
-        <h3 id="practice-h">Практика: траты за сегодня</h3>
+        <h3 id="practice-h">Практика: мои траты</h3>
         <span className="practice-count">
           {today.length > 0 ? `${today.length} ${plural(today.length, "запись", "записи", "записей")}` : "пока пусто"}
         </span>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/lib/store";
 import { initData } from "@/lib/tg";
-import { PRIVACY_LABEL, PRIVACY_URL, TERMS_LABEL, TERMS_URL } from "@/lib/legal";
+import { PRIVACY_ACC, PRIVACY_URL, TERMS_ACC, TERMS_URL } from "@/lib/legal";
 import { Ziggurat } from "./Art";
 import TelegramLogin from "./TelegramLogin";
 import ResetPanel from "./ResetPanel";
@@ -44,11 +44,11 @@ function Legal() {
     <p className="auth-legal">
       Входя или регистрируясь, вы принимаете{" "}
       <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">
-        {TERMS_LABEL.toLowerCase()}
+        {TERMS_ACC.toLowerCase()}
       </a>{" "}
       и{" "}
       <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
-        {PRIVACY_LABEL.toLowerCase()}
+        {PRIVACY_ACC.toLowerCase()}
       </a>
       .
     </p>
@@ -151,7 +151,9 @@ function AuthScreen() {
             <div className="mt-6">
               <TelegramLogin onError={setError} />
               <p className="mt-1.5 text-center text-ink/55" style={{ fontSize: "var(--fs-small)" }}>
-                Тот же аккаунт и те же данные, что в мини-приложении
+                Тот же аккаунт и те же данные, что в мини-приложении.
+                <br />
+                Если кнопка не появляется — войдите по логину и паролю ниже.
               </p>
               <div className="auth-divider">или по логину и паролю</div>
             </div>

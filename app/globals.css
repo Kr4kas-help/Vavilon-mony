@@ -138,9 +138,10 @@ position: absolute;
 inset: 0 -1rem auto auto;
 width: min(100%, 34rem);
 height: 24rem;
-background-size: 100% 100%;
+background-size: cover;
+background-position: 62% 30%;
 background-repeat: no-repeat;
-opacity: 0.55;
+opacity: 0.5;
 pointer-events: none;
 }
 :where(.dash) .card,
@@ -178,9 +179,17 @@ position: absolute; right: -0.15rem; bottom: -0.1rem; display: grid; place-items
 width: 1.1rem; height: 1.1rem; border-radius: 999px; background: #C99A63; color: #2a1a0c;
 }
 .step-badge-now { background: #2a1c0e; border: 1px solid #C99A63; color: #F0B25F; }
-.step-label { margin-top: 0.5rem; font-size: 0.78rem; line-height: 1.25; color: #F6EAD2; }
+.step-label {
+  width: 100%;
+  padding: 0 2px;
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  line-height: 1.25;
+  color: #F6EAD2;
+  word-break: normal;
+  overflow-wrap: normal;
+}
 .step[data-state="now"] .step-label { color: #FFE0A8; }
-.step-label { width: 100%; padding: 0 2px; font-size: 0.7rem; word-break: normal; overflow-wrap: normal; }
 @media (min-width: 400px) { .step-label { font-size: 0.78rem; } }
 .progress { position: relative; margin-top: 1.4rem; max-width: 20rem; }
 .progress-t { font-size: 1.3rem; line-height: 1.25; color: #FFF6E4; }
@@ -1034,11 +1043,12 @@ scrollbar-width: thin;
 .history-sums { display: flex; gap: 0.7rem; color: rgba(246, 221, 178, 0.62); font-variant-numeric: tabular-nums; }
 .history-sums b { color: #F0D9A8; font-weight: 500; }
 
-/* Экран загрузки: картинка на весь экран без обрезки надписи. */
+/* Экран загрузки: вся картинка помещается целиком, без обрезки надписи и пирамиды.
+   Фон совпадает с картинкой, поэтому поля по краям незаметны. */
 .splash {
   position: fixed;
   inset: 0;
-  background: #0d0906 url("/splash-bg.jpg") center / cover no-repeat;
+  background: #0d0906 url("/splash-bg.jpg") center / contain no-repeat;
 }
 
 /* Лента видео в разделе «Психология денег». */

@@ -120,6 +120,13 @@ function LessonView({ section, lesson, index, onBack }: { section: Section; less
   );
 }
 
+const plural = (n: number, one: string, few: string, many: string) => {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+};
+
 export default function LearnPage() {
   const { profile: p } = useProfile();
   const [active, setActive] = useState<{ section: Section; lesson: Lesson; index: number } | null>(null);
@@ -162,7 +169,7 @@ export default function LearnPage() {
       <div>
         <h1>Обучение</h1>
         <p className="prose-line mt-2 text-ink/75">
-          {ready} уроков в открытых разделах и 5 видео по психологии денег.
+          {ready} {plural(ready, "урок", "урока", "уроков")} в открытых разделах и {videos.length} видео по психологии денег.
           {doneCount > 0 && <> Пройдено: {doneCount}.</>}
         </p>
       </div>

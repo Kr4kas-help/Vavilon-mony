@@ -13,13 +13,14 @@ import { useMonth } from "@/lib/use-month";
 import { allLessons } from "@/lib/lessons/data";
 import { rub, totalIncome } from "@/lib/types";
 import { quoteOfDay } from "@/lib/wisdom";
-import { IMG } from "@/lib/dash-img";
+
+// Арт главной и цитаты — обычные файлы из public/, а не base64 в бандле.
+const HERO_IMG = "/hero.jpg";
+const QUOTE_IMG = "/quote.webp";
 
 const STEPS = ["Понять ситуацию", "Навести порядок", "Закрыть долги", "Создать запас", "Начать копить"];
-// Уроков в курсе теперь столько, сколько их в данных: 10 золотых правил и 7 про мышление.
+// Уроков в курсе столько, сколько их в данных: золотые правила, финансовая грамотность и мышление.
 const LESSONS_TOTAL = allLessons.length;
-
-// Пока у пользователя нет своих данных, показываем значения из макета.
 
 const ico = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
@@ -135,14 +136,16 @@ export default function Dashboard() {
   const within = stageInfo.within;
 
   const debtOwed = owed;
-  const debtPct = owed > 0 ? Math.min(100, Math.round((p.debts.reduce((s, d) => s + d.monthly, 0) / owed) * 100)) : 100;
+  // Доля погашенного от стартовой суммы долгов: честный прогресс, а не платёж к остатку.
+  const debtStart = Math.max(p.debtStart ?? 0, owed);
+  const debtPct = debtStart > 0 ? Math.min(100, Math.max(0, Math.round(((debtStart - owed) / debtStart) * 100))) : (owed > 0 ? 0 : 100);
   const budget = income;
   const mandatory = p.mandatory;
   const reservePct = hasMoney && plan.ok ? Math.round(plan.shares.find((s) => s.key === "reserve")?.pct ?? 0) : 0;
 
   return (
     <div className="dash">
-      <div className="dash-art" style={{ backgroundImage: `url(${IMG.hero})` }} aria-hidden />
+      <div className="dash-art" style={{ backgroundImage: `url(${HERO_IMG})` }} aria-hidden />
 
 
       <section className="hero">
@@ -194,7 +197,7 @@ export default function Dashboard() {
           <div className="trk" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
             <i style={{ width: pct + "%" }} />
           </div>
-          <Link href="/path" className="pill-btn">
+          <Link href="/learn" className="pill-btn">
             Продолжить обучение
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 4.5l7.5 7.5L9 19.5" /></svg>
           </Link>
@@ -221,13 +224,13 @@ export default function Dashboard() {
         <Link href="/plan" className="card stat stat1">
           <h3><StatIcon kind="debt" /> Погашение долгов</h3>
           <p className="big">{owed > 0 ? debtPct + "%" : "—"}</p>
-          <p className="sub">{owed > 0 ? `Осталось выплатить: ${rub(debtOwed)}` : "Долгов нет — так держать"}</p>
-          <div className="trk trk-lg"><i style={{ width: debtPct + "%" }} /></div>
+          <p className="sub">{owed > 0 ? `Выплачено ${debtPct}% · осталось ${rub(debtOwed)}` : "Долгов нет — так держать"}</p>
+          <div className="trk trk-lg"><i style={{ width: (owed > 0 ? debtPct : 0) + "%" }} /></div>
         </Link>
 
         <Link href="/plan" className="card stat stat2">
           <h3><StatIcon kind="calendar" /> План бюджета на месяц</h3>
-          <p className="big big-s">{income > 0 ? rub(budget) : "—"}</p>
+          <p className="big">{income > 0 ? rub(budget) : "—"}</p>
           <p className="sub">
             {income > 0 || mandatory > 0 ? (
               <>
@@ -251,14 +254,14 @@ export default function Dashboard() {
           <p className="mid">Первая десятая часть</p>
           <p className="sub">{income > 0 ? `Сохраните 10% от дохода: ${rub(income * 0.1)}` : "Сохраните 10% от дохода"}</p>
           <div className="save-row">
-            <div className="trk trk-lg"><i style={{ width: Math.min(100, reservePct * 1.7) + "%" }} /></div>
+            <div className="trk trk-lg"><i style={{ width: Math.min(100, reservePct) + "%" }} /></div>
             <span>{reservePct}%</span>
           </div>
         </Link>
       </div>
 
       <section className="card quote">
-        <div className="quote-img" style={{ backgroundImage: `url(${IMG.quote})` }} aria-hidden />
+        <div className="quote-img" style={{ backgroundImage: `url(${QUOTE_IMG})` }} aria-hidden />
         <svg className="quote-ico" width="56" height="48" viewBox="0 0 56 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M28 12v32M3 6h17a8 8 0 018 8v30a8 8 0 00-8-8H3V6zM53 6H36a8 8 0 00-8 8v30a8 8 0 018-8h17V6z" />
           <path d="M8 14h13M8 21h13M8 28h13M35 14h13M35 21h13M35 28h13" strokeWidth="1.2" />

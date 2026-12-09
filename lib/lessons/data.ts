@@ -1,4 +1,5 @@
 import type { Lesson, Section, SectionId, Situation } from "./types";
+import { financeLessons } from "./finance";
 
 // Перенос текущих уроков без изменения текстов (шаг рефакторинга).
 // Новый контент пишется на следующем шаге: см. docs/lessons-plan.md, этап 3.
@@ -364,4 +365,6 @@ const MINDSET_RAW = [
 export const goldenLessons: Lesson[] = GOLDEN_RAW.map((r, i) => make(GP_IDS[i], "gp", 7, r));
 export const mindsetLessons: Lesson[] = MINDSET_RAW.map((r, i) => make(MS_IDS[i], "ms", 6, r));
 
-export const allLessons: Lesson[] = [...goldenLessons, ...mindsetLessons];
+// Все уроки курса в том же порядке, что и разделы на экране «Обучение»:
+// золотые правила, финансовая грамотность, мышление.
+export const allLessons: Lesson[] = [...goldenLessons, ...financeLessons, ...mindsetLessons];
