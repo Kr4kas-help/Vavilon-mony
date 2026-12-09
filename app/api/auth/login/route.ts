@@ -36,7 +36,7 @@ export async function POST(req: Request) {
         user.username = tg.username;
       }
     }
-    return j({ token: signToken(user.id), user: publicUser(user) });
+    return j({ token: signToken(user.id, 60, user.tokenVersion ?? 0), user: publicUser(user) });
   } catch (e) {
     return fail(e);
   }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { useAuth, useProfile } from "@/lib/store";
 import { buildPlan } from "@/lib/plan";
+import AccountPanels from "./AccountPanels";
 import {
   ALLOC_KEYS,
   ALLOC_LABEL,
@@ -79,6 +80,8 @@ export default function Settings() {
           )}
         </div>
       </section>
+
+      {a.status === "user" && <AccountPanels />}
 
       <section className="card p-5">
         <h2>Экскурсия по приложению</h2>

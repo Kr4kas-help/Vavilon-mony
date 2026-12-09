@@ -38,7 +38,7 @@ export async function POST(req: Request) {
       RETURNING id`) as unknown[];
     if (rows.length === 0) return j({ error: 'Такой логин уже занят.' }, 409);
 
-    return j({ token: signToken(id), user: publicUser(user) });
+    return j({ token: signToken(id, 60, 0), user: publicUser(user) });
   } catch (e) {
     return fail(e);
   }
