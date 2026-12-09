@@ -20,7 +20,6 @@ const STEPS = ["Понять ситуацию", "Навести порядок",
 const LESSONS_TOTAL = allLessons.length;
 
 // Пока у пользователя нет своих данных, показываем значения из макета.
-const DEMO = { lessons: 3, debtPct: 60, owed: 24000, budget: 35000, mandatory: 28000, savePct: 10 };
 
 const ico = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
@@ -109,13 +108,14 @@ export default function Dashboard() {
   const quote = quoteOfDay();
   if (!ready) return null;
 
-  const started = p.ageGroup !== null;
   const lessonsDone = (p.lessonsDone ?? []).length;
   const owed = p.debts.reduce((s, d) => s + Math.max(0, d.balance), 0);
   const income = totalIncome(p);
-  const hasData = started && (owed > 0 || income > 0);
+  // Карточки показывают только числа самого человека: что не введено — прочерк или ноль,
+  // а не чужие демонстрационные цифры.
+  const hasMoney = income > 0 || owed > 0 || p.mandatory > 0 || p.wishes.length > 0 || p.debts.length > 0;
 
-  const done = started ? Math.min(LESSONS_TOTAL, lessonsDone) : 0;
+  const done = Math.min(LESSONS_TOTAL, lessonsDone);
   const pct = Math.round((done / LESSONS_TOTAL) * 100);
 
   // Стадия пути — по фактическим данным, а не по номеру шага анкеты.
@@ -134,11 +134,11 @@ export default function Dashboard() {
   const stage = stageInfo.current;
   const within = stageInfo.within;
 
-  const debtOwed = hasData ? owed : DEMO.owed;
-  const debtPct = hasData ? (owed > 0 ? Math.min(100, Math.round((p.debts.reduce((s, d) => s + d.monthly, 0) / owed) * 100)) : 100) : DEMO.debtPct;
-  const budget = hasData ? income : DEMO.budget;
-  const mandatory = hasData ? p.mandatory : DEMO.mandatory;
-  const reservePct = hasData && plan.ok ? Math.round(plan.shares.find((s) => s.key === "reserve")?.pct ?? 0) : DEMO.savePct;
+  const debtOwed = owed;
+  const debtPct = owed > 0 ? Math.min(100, Math.round((p.debts.reduce((s, d) => s + d.monthly, 0) / owed) * 100)) : 100;
+  const budget = income;
+  const mandatory = p.mandatory;
+  const reservePct = hasMoney && plan.ok ? Math.round(plan.shares.find((s) => s.key === "reserve")?.pct ?? 0) : 0;
 
   return (
     <div className="dash">
@@ -220,18 +220,28 @@ export default function Dashboard() {
       <div className="row3">
         <Link href="/plan" className="card stat stat1">
           <h3><StatIcon kind="debt" /> Погашение долгов</h3>
-          <p className="big">{debtPct}%</p>
-          <p className="sub">Осталось выплатить: {rub(debtOwed)}</p>
+          <p className="big">{owed > 0 ? debtPct + "%" : "—"}</p>
+          <p className="sub">{owed > 0 ? `Осталось выплатить: ${rub(debtOwed)}` : "Долгов нет — так держать"}</p>
           <div className="trk trk-lg"><i style={{ width: debtPct + "%" }} /></div>
         </Link>
 
         <Link href="/plan" className="card stat stat2">
           <h3><StatIcon kind="calendar" /> План бюджета на месяц</h3>
-          <p className="big big-s">{rub(budget)}</p>
+          <p className="big big-s">{income > 0 ? rub(budget) : "—"}</p>
           <p className="sub">
-            Из них на обязательные
-            <br />
-            расходы: {rub(mandatory)}
+            {income > 0 || mandatory > 0 ? (
+              <>
+                Из них на обязательные
+                <br />
+                расходы: {rub(mandatory)}
+              </>
+            ) : (
+              <>
+                Введите доход в разделе
+                <br />
+                «Мои финансы» — план появится сам
+              </>
+            )}
           </p>
           <Arrow className="round-go go-abs" />
         </Link>
@@ -239,7 +249,7 @@ export default function Dashboard() {
         <Link href="/rules" className="card stat stat3">
           <h3><StatIcon kind="piggy" /> Привычка сбережений</h3>
           <p className="mid">Первая десятая часть</p>
-          <p className="sub">{income > 0 && hasData ? `Сохраните 10% от дохода: ${rub(income * 0.1)}` : "Сохраните 10% от дохода"}</p>
+          <p className="sub">{income > 0 ? `Сохраните 10% от дохода: ${rub(income * 0.1)}` : "Сохраните 10% от дохода"}</p>
           <div className="save-row">
             <div className="trk trk-lg"><i style={{ width: Math.min(100, reservePct * 1.7) + "%" }} /></div>
             <span>{reservePct}%</span>

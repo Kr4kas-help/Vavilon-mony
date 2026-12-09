@@ -57,9 +57,10 @@ export default function StartHere() {
 
   if (!ready) return null;
 
-  // Мастер нужен только тому, кто ещё не проходил анкету и не дал цифры.
-  // Условие не зависит от доходов: иначе форма исчезала бы прямо во время ввода.
-  const fresh = p.step === 0 && p.wishes.length === 0 && p.debts.length === 0;
+  // Мастер нужен только тому, кто ещё не проходил анкету и не давал цифры.
+  // «Быстрый старт» отмечаем флагом quickStart: анкета остаётся на шаге 0,
+  // ответы за человека система не подставляет — он проходит её сам.
+  const fresh = p.step === 0 && !p.quickStart && p.wishes.length === 0 && p.debts.length === 0;
   if (!fresh) return null;
 
   const free = income - p.mandatory;
@@ -73,9 +74,9 @@ export default function StartHere() {
     if (income <= 0) return;
     const q: Wish[] = hasGoal ? [{ id: uid(), name: goal.trim(), cost: goalCost, months: null }] : [];
     update({
-      // Главные цифры получены — анкету считаем пройденной.
-      step: 7,
-      problems: p.problems.length > 0 ? p.problems : (["no_saving"] as Profile["problems"]),
+      // Сохраняем только то, что человек ввёл сам. Анкету он пройдёт отдельно —
+      // ответы за него система не подставляет.
+      quickStart: true,
       wishes: [...p.wishes, ...q],
     });
     tap();
