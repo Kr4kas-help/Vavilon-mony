@@ -90,6 +90,30 @@ const STEPS = [
   { n: "3", title: "Нажмите Start", text: "Бот сохранит только ваш Telegram ID и заведёт учётную запись на сервере. Откроется приложение с вашим планом." },
 ];
 
+const PAINS = [
+  "Зарплата приходит и растворяется за пару дней — как будто её и не было.",
+  "Кредиты и рассрочки съедают половину дохода, а сумма долга как не уменьшалась.",
+  "«Отложу с понедельника» — и так уже несколько лет подряд.",
+  "Выписка из банка пугает, поэтому вы её просто не открываете.",
+];
+
+const WINS = [
+  "Каждая тысяча на виду: понятно, куда ушло, — без таблиц на салфетке и чувства вины.",
+  "Долги закрываются по графику — вы видите конкретную дату последнего платежа.",
+  "Подушка копится сама: приложение откладывает первым делом, а не «что останется».",
+  "У мечты появляется срок: «через столько-то месяцев» вместо «когда-нибудь».",
+  "Лишнее видно сразу: траты и выписка из банка разбираются за пару минут.",
+  "Всё сохранится: доступ с любого устройства, данные не потеряются.",
+];
+
+const MONTH = [
+  { title: "Старт", text: "Открываете бота и нажимаете Start — сервис сохраняет только ваш Telegram ID, учётная запись создаётся автоматически." },
+  { title: "План за один вечер", text: "Вносите доход, обязательные расходы и долги — и сразу видите план месяца: сколько отдать, вложить и оставить себе." },
+  { title: "Недели первой", text: "Записываете траты или вставляете выписку из банка — приложение покажет, сколько ушло на лишнее." },
+  { title: "После зарплаты", text: "Всё пересчитывается: новые даты закрытия долгов и срок исполнения цели." },
+  { title: "Через месяц", text: "Вы знаете свой план, видите прогресс по долгам и срок мечты — цифры считаете вы, приложение помогает." },
+];
+
 const FAQ = [
   {
     q: "Что я покупаю на самом деле?",
@@ -150,7 +174,31 @@ export default function SalePage() {
               <p className="sale-hero-note">Разовая оплата · без подписки · обновления бесплатно</p>
             </div>
           </div>
-          <div className="sale-hero-art" role="img" aria-label="Зиккуратный город в золотых тонах — образ пути из глины к золоту" />
+          <div className="sale-hero-art" role="img" aria-label="Рекламный плакат: с нуля до первого плана. Money Wise — полный доступ за 299 ₽" />
+        </section>
+
+        {/* Боли — вход в оффер */}
+        <section className="sale-section" id="sale-pains" aria-labelledby="sale-pains-h">
+          <p className="sale-kicker sale-kicker-center">Узнаёте себя?</p>
+          <h2 id="sale-pains-h" className="sale-h2">
+            Если хотя бы одно из этого — про вас
+          </h2>
+          <ul className="sale-painlist">
+            {PAINS.map((pain) => (
+              <li key={pain} className="sale-pain">
+                <span className="sale-pain-ico" aria-hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+                    <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+                  </svg>
+                </span>
+                {pain}
+              </li>
+            ))}
+          </ul>
+          <p className="sale-pain-bar">
+            Значит, Money Wise собран ровно под вас.{" "}
+            <a href="#tariff">Сразу к цене — 299 ₽</a> или посмотрите, что внутри.
+          </p>
         </section>
 
         {/* Что внутри */}
@@ -172,6 +220,24 @@ export default function SalePage() {
           </ul>
         </section>
 
+        {/* Результат — после нажатия кнопки человек представляет свою жизнь */}
+        <section className="sale-section" id="sale-changes" aria-labelledby="sale-changes-h">
+          <p className="sale-kicker sale-kicker-center">Итог, а не процесс</p>
+          <h2 id="sale-changes-h" className="sale-h2">
+            Каким станет ваш месяц
+          </h2>
+          <ul className="sale-checklist">
+            {WINS.map((win) => (
+              <li key={win} className="sale-win">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+                {win}
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Как получить доступ */}
         <section className="sale-section" aria-labelledby="sale-steps">
           <p className="sale-kicker sale-kicker-center">Как это работает</p>
@@ -186,6 +252,25 @@ export default function SalePage() {
                 </span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Сценарий первого месяца — без обещаний, просто как выглядит путь */}
+        <section className="sale-section" id="sale-month" aria-labelledby="sale-month-h">
+          <p className="sale-kicker sale-kicker-center">Ваш сценарий</p>
+          <h2 id="sale-month-h" className="sale-h2">
+            Как пройдёт первый месяц
+          </h2>
+          <ol className="sale-month">
+            {MONTH.map((m, i) => (
+              <li key={m.title} className="sale-month-item">
+                <span className="sale-month-n" aria-hidden>
+                  {i + 1}
+                </span>
+                <h3>{m.title}</h3>
+                <p>{m.text}</p>
               </li>
             ))}
           </ol>
@@ -234,6 +319,23 @@ export default function SalePage() {
                 <p>{f.a}</p>
               </details>
             ))}
+          </div>
+        </section>
+        {/* Финальный призыв — повтор оффера для тех, кто дочитал до конца */}
+        <section className="sale-final" aria-labelledby="sale-final-h">
+          <p className="sale-kicker sale-kicker-center">Money Wise — полный доступ</p>
+          <h2 id="sale-final-h" className="sale-final-h">
+            Решите сегодня — <span>завтра вы уже знаете свой план</span>
+          </h2>
+          <p className="sale-final-sub">
+            Разовая оплата 299 ₽, без подписки. Сразу после оплаты — ссылка на бота @{TG_BOT_USERNAME},
+            Start — и учётная запись создаётся сама.
+          </p>
+          <div className="sale-final-cta">
+            <button type="button" className="btn btn-primary sale-cta" onClick={buy}>
+              Купить за {PRICE}
+            </button>
+            <p className="sale-hero-note">Кнопка активна: по ней — оплата или честная заглушка, если платёжка ещё подключается.</p>
           </div>
         </section>
       </main>
