@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/store";
 import { initData } from "@/lib/tg";
 import { PRIVACY_ACC, PRIVACY_URL, TERMS_ACC, TERMS_URL } from "@/lib/legal";
@@ -253,6 +254,9 @@ function AuthScreen() {
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
+  const path = usePathname() || "/";
+  // Публичные страницы (продажник) открыты без входа.
+  if (path === "/sale") return <>{children}</>;
   if (status === "loading") return <Splash />;
   if (status === "guest") return <AuthScreen />;
   return <>{children}</>;
