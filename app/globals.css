@@ -1587,14 +1587,15 @@ scrollbar-width: thin;
 .sale-cta { min-height: 3.15rem; padding: 0 2rem; border-radius: 999px; font-size: 1.08rem; text-decoration: none; width: auto; }
 .sale-hero-note { margin: 0; font-size: 0.8rem; color: rgba(246, 221, 178, 0.55); }
 .sale-hero-art {
-  min-height: 18rem;
-  background: url("/hero.jpg") 68% 32% / cover no-repeat;
+  background: url("/sale-hero.jpg") center / cover no-repeat;
+  background-color: #141414;
+  aspect-ratio: 1312 / 768;
 }
 @media (min-width: 960px) {
   .sale-hero-art {
+    aspect-ratio: auto;
     min-height: 0;
-    -webkit-mask-image: linear-gradient(to right, #0d0906, #000 22%);
-    mask-image: linear-gradient(to right, #0d0906, #000 22%);
+    border-left: 1px solid rgba(217, 164, 65, 0.25);
   }
 }
 
@@ -1683,3 +1684,29 @@ scrollbar-width: thin;
 .sale-modal-btns .btn { text-decoration: none; }
 @media (max-width: 480px) { .sale-modal-btns .btn { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .sale-modal { backdrop-filter: none; } }
+
+/* Продажник: боли, результаты и финальный блок. */
+.sale-painlist { display: grid; gap: 0.6rem; margin: 1.5rem auto 0; padding: 0; max-width: 46rem; list-style: none; }
+.sale-pain { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.75rem 0.9rem; border: 1px solid rgba(224, 122, 102, 0.32); border-radius: 14px; background: rgba(224, 122, 102, 0.05); font-size: 0.97rem; line-height: 1.5; color: rgba(255, 235, 224, 0.9); }
+.sale-pain-ico { flex: none; width: 1.55rem; height: 1.55rem; display: grid; place-items: center; border-radius: 8px; background: rgba(224, 122, 102, 0.14); color: #FFB3A3; margin-top: 0.1rem; }
+.sale-pain-ico svg { width: 0.95rem; height: 0.95rem; }
+.sale-pain-bar { text-align: center; margin: 1.1rem auto 0; max-width: 40rem; font-size: 1rem; line-height: 1.5; color: #FFD9C7; }
+.sale-pain-bar a { color: #F0C66A; text-underline-offset: 3px; }
+
+.sale-checklist { display: grid; gap: 0.6rem; margin: 1.5rem auto 0; padding: 0; max-width: 46rem; list-style: none; }
+.sale-win { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.75rem 0.9rem; border: 1px solid rgba(156, 211, 168, 0.28); border-radius: 14px; background: rgba(156, 211, 168, 0.05); font-size: 0.97rem; line-height: 1.5; color: rgba(240, 255, 244, 0.9); }
+.sale-win svg { flex: none; width: 1.35rem; height: 1.35rem; margin-top: 0.1rem; color: #9CD3A8; }
+
+.sale-month { display: grid; gap: 1.1rem; margin: 1.7rem 0 0; padding: 0; list-style: none; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .sale-month { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .sale-month { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.85rem; } }
+.sale-month-item { position: relative; padding: 1.2rem 0.95rem 1rem; border: 1px solid rgba(217, 164, 65, 0.25); border-radius: 16px; background: rgba(255, 226, 160, 0.04); }
+.sale-month-n { position: absolute; top: -0.8rem; left: 0.9rem; width: 1.7rem; height: 1.7rem; border-radius: 999px; display: grid; place-items: center; background: linear-gradient(#E8B84F, #C98F2A); color: #2A1A0C; font-size: 0.85rem; font-weight: 700; border: 1px solid #b8860b; }
+.sale-month-item h3 { margin: 0; font-size: 0.98rem; font-weight: 500; color: #FFF6E4; }
+.sale-month-item p { margin: 0.3rem 0 0; font-size: 0.86rem; line-height: 1.5; color: rgba(246, 221, 178, 0.72); }
+
+.sale-final { max-width: 50rem; margin: 0 auto; padding: clamp(2.6rem, 7vh, 4.2rem) clamp(1.25rem, 4vw, 2.5rem) clamp(2.6rem, 7vh, 4.2rem); text-align: center; border-top: 1px solid rgba(217, 164, 65, 0.16); }
+.sale-final-h { margin: 0.4rem auto 0; font-size: clamp(1.6rem, 3.6vw, 2.3rem); font-weight: 400; line-height: 1.18; color: #FFF6E4; max-width: 34rem; }
+.sale-final-h span { color: #F0C66A; }
+.sale-final-sub { margin: 0.7rem auto 0; max-width: 38rem; font-size: 1rem; line-height: 1.55; color: rgba(246, 221, 178, 0.8); }
+.sale-final-cta { margin-top: 1.3rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     title: "Money Wise — полный доступ за 299 ₽",
     description:
       "План бюджета, закрытие долгов, подушка безопасности и мечты — всё в одном приложении. Разовая оплата, без подписки.",
-    images: ["/hero.jpg"],
+    images: ["/sale-hero.jpg"],
     type: "website",
   },
 };
