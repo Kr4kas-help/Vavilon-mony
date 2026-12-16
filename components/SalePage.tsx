@@ -148,9 +148,6 @@ export default function SalePage() {
           <ZigLine className="sale-brand-mark" />
           <span>Money Wise</span>
         </a>
-        <a href="/" className="sale-login">
-          Войти в аккаунт
-        </a>
       </header>
 
       <main>

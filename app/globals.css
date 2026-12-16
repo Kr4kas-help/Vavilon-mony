@@ -1554,7 +1554,7 @@ scrollbar-width: thin;
 }
 .sale-top {
   position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; justify-content: flex-start;
   gap: 1rem;
   padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
   border-bottom: 1px solid rgba(217, 164, 65, 0.18);
@@ -1563,7 +1563,6 @@ scrollbar-width: thin;
 }
 .sale-brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: #EDB468; font-family: var(--font-serif), Georgia, serif; font-size: 1.25rem; }
 .sale-brand-mark { width: 30px; height: auto; color: #E9AE61; }
-.sale-login { color: #F0C66A; font-size: 0.92rem; text-underline-offset: 3px; }
 
 .sale-hero {
   display: grid;
