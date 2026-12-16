@@ -1586,9 +1586,9 @@ scrollbar-width: thin;
 .sale-cta { min-height: 3.15rem; padding: 0 2rem; border-radius: 999px; font-size: 1.08rem; text-decoration: none; width: auto; }
 .sale-hero-note { margin: 0; font-size: 0.8rem; color: rgba(246, 221, 178, 0.55); }
 .sale-hero-art {
-  background: url("/sale-hero.jpg") center / cover no-repeat;
+  background: url("/sale-hero.png") center / cover no-repeat;
   background-color: #141414;
-  aspect-ratio: 1312 / 768;
+  aspect-ratio: 3 / 2;
 }
 @media (min-width: 960px) {
   .sale-hero-art {

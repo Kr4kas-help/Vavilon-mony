@@ -171,7 +171,7 @@ export default function SalePage() {
               <p className="sale-hero-note">Разовая оплата · без подписки · обновления бесплатно</p>
             </div>
           </div>
-          <div className="sale-hero-art" role="img" aria-label="Рекламный плакат: с нуля до первого плана. Money Wise — полный доступ за 299 ₽" />
+          <div className="sale-hero-art" role="img" aria-label="Золотой Вавилон: врата Иштар, смартфон с графиком роста, стопки золотых монет и чеки" />
         </section>
 
         {/* Боли — вход в оффер */}
