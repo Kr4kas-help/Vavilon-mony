@@ -143,6 +143,8 @@ const BOTTOM: Item[] = [
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname() || "/";
+  // Публичные страницы рендерим как отдельный лендинг, без оболочки приложения.
+  if (path === "/sale") return <>{children}</>;
   const { user, status } = useAuth();
   const [open, setOpen] = useState(false);
 
